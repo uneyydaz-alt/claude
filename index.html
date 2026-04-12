@@ -6,374 +6,82 @@
   <title>Calculateur xG</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #0f1117;
-      color: #e0e0e0;
-      min-height: 100vh;
-      padding: 24px 16px;
-    }
-
-    h1 {
-      text-align: center;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      text-align: center;
-      font-size: 0.85rem;
-      color: #888;
-      margin-bottom: 28px;
-    }
-
-    .team-names {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      max-width: 680px;
-      margin: 0 auto 20px;
-    }
-
-    .team-names input {
-      background: #1c1f2e;
-      border: 1px solid #2e3250;
-      border-radius: 8px;
-      color: #fff;
-      font-size: 0.95rem;
-      font-weight: 600;
-      padding: 10px 14px;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
+    body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e0e0e0; min-height: 100vh; padding: 24px 16px; }
+    h1 { text-align: center; font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .subtitle { text-align: center; font-size: 0.85rem; color: #888; margin-bottom: 28px; }
+    .team-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 680px; margin: 0 auto 20px; }
+    .team-names input { background: #1c1f2e; border: 1px solid #2e3250; border-radius: 8px; color: #fff; font-size: 0.95rem; font-weight: 600; padding: 10px 14px; text-align: center; outline: none; transition: border-color 0.2s; }
     .team-names input:focus { border-color: #4f6ef7; }
-
-    .table-wrapper {
-      max-width: 780px;
-      margin: 0 auto;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    thead th {
-      padding: 10px 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      border-bottom: 2px solid #2e3250;
-    }
-
+    .table-wrapper { max-width: 780px; margin: 0 auto; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 10px 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid #2e3250; }
     thead th.team-a { color: #4f6ef7; }
     thead th.team-b { color: #f7714f; }
     thead th.row-num { color: #555; width: 40px; }
-
     tbody tr:hover td { background: #1a1d2c; }
-
-    tbody td {
-      padding: 6px 8px;
-      border-bottom: 1px solid #1e2138;
-    }
-
-    tbody td.row-num {
-      text-align: center;
-      color: #444;
-      font-size: 0.8rem;
-    }
-
-    input[type="number"] {
-      width: 100%;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      color: #e0e0e0;
-      font-size: 0.95rem;
-      padding: 7px 10px;
-      text-align: center;
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
-      -moz-appearance: textfield;
-    }
-
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
-
-    input[type="number"]:focus {
-      background: #1c1f2e;
-      border-color: #3a3f6a;
-    }
-
+    tbody td { padding: 6px 8px; border-bottom: 1px solid #1e2138; }
+    tbody td.row-num { text-align: center; color: #444; font-size: 0.8rem; }
+    input[type="number"] { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px; color: #e0e0e0; font-size: 0.95rem; padding: 7px 10px; text-align: center; outline: none; transition: border-color 0.15s, background 0.15s; -moz-appearance: textfield; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+    input[type="number"]:focus { background: #1c1f2e; border-color: #3a3f6a; }
     .col-a { border-left: 3px solid #2e3d8a; }
     .col-b { border-left: 3px solid #8a3e2e; }
-
-    tfoot td {
-      padding: 10px 12px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      border-top: 2px solid #2e3250;
-    }
-
+    tfoot td { padding: 10px 12px; font-weight: 700; font-size: 0.9rem; border-top: 2px solid #2e3250; }
     tfoot .label { color: #888; font-size: 0.75rem; text-transform: uppercase; }
     tfoot .avg-a { color: #7d9bff; text-align: center; }
     tfoot .avg-b { color: #ff9b7d; text-align: center; }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin: 20px auto 28px;
-      max-width: 780px;
-    }
-
-    button {
-      padding: 9px 20px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.1s;
-    }
-
+    .actions { display: flex; gap: 10px; justify-content: center; margin: 20px auto 28px; max-width: 780px; }
+    button { padding: 9px 20px; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
     button:active { transform: scale(0.97); }
-
-    .btn-add    { background: #2d3561; color: #a0b0ff; }
-    .btn-clear  { background: #2a1a1a; color: #ff9b7d; }
-    .btn-add:hover   { opacity: 0.85; }
+    .btn-add { background: #2d3561; color: #a0b0ff; }
+    .btn-clear { background: #2a1a1a; color: #ff9b7d; }
+    .btn-add:hover { opacity: 0.85; }
     .btn-clear:hover { opacity: 0.85; }
-
-    .results {
-      max-width: 780px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .card {
-      background: #1c1f2e;
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
-
+    .results { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: #1c1f2e; border-radius: 12px; padding: 18px 20px; }
     .card.team-a-card { border-top: 3px solid #4f6ef7; }
     .card.team-b-card { border-top: 3px solid #f7714f; }
-
-    .card h3 {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      letter-spacing: 0.03em;
-    }
-
+    .card h3 { font-size: 0.9rem; font-weight: 700; margin-bottom: 14px; letter-spacing: 0.03em; }
     .card.team-a-card h3 { color: #7d9bff; }
     .card.team-b-card h3 { color: #ff9b7d; }
-
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 0;
-      border-bottom: 1px solid #252840;
-      font-size: 0.88rem;
-    }
-
+    .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #252840; font-size: 0.88rem; }
     .stat-row:last-child { border-bottom: none; }
     .stat-label { color: #888; }
     .stat-value { font-weight: 700; font-size: 1rem; color: #fff; }
-
-    .prediction {
-      max-width: 780px;
-      margin: 16px auto 0;
-      background: #1c1f2e;
-      border-radius: 12px;
-      padding: 18px 20px;
-      border-top: 3px solid #4caf50;
-    }
-
-    .prediction h3 {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #81c784;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 14px;
-    }
-
-    .pred-scores {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      font-size: 2rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
+    .prediction { max-width: 780px; margin: 16px auto 0; background: #1c1f2e; border-radius: 12px; padding: 18px 20px; border-top: 3px solid #4caf50; }
+    .prediction h3 { font-size: 0.85rem; font-weight: 700; color: #81c784; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+    .pred-scores { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
     .pred-a { color: #7d9bff; }
     .pred-sep { color: #555; font-size: 1.4rem; }
     .pred-b { color: #ff9b7d; }
-
-    .pred-note {
-      text-align: center;
-      font-size: 0.78rem;
-      color: #666;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: #444;
-      font-size: 0.85rem;
-      padding: 16px 0 8px;
-    }
-
-    /* ── Contexte section ── */
-    .section-divider {
-      max-width: 780px;
-      margin: 32px auto 24px;
-      border: none;
-      border-top: 1px solid #2e3250;
-    }
-
-    .section-title {
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: #555;
-      margin-bottom: 16px;
-    }
-
-    .api-key-bar {
-      max-width: 780px;
-      margin: 0 auto 20px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .api-key-bar input {
-      flex: 1;
-      background: #1c1f2e;
-      border: 1px solid #2e3250;
-      border-radius: 8px;
-      color: #aaa;
-      font-size: 0.8rem;
-      padding: 9px 14px;
-      outline: none;
-      font-family: monospace;
-    }
-
+    .pred-note { text-align: center; font-size: 0.78rem; color: #666; }
+    .empty-msg { text-align: center; color: #444; font-size: 0.85rem; padding: 16px 0 8px; }
+    .section-divider { max-width: 780px; margin: 32px auto 24px; border: none; border-top: 1px solid #2e3250; }
+    .section-title { text-align: center; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #555; margin-bottom: 16px; }
+    .api-key-bar { max-width: 780px; margin: 0 auto 20px; display: flex; gap: 8px; align-items: center; }
+    .api-key-bar input { flex: 1; background: #1c1f2e; border: 1px solid #2e3250; border-radius: 8px; color: #aaa; font-size: 0.8rem; padding: 9px 14px; outline: none; font-family: monospace; }
     .api-key-bar input:focus { border-color: #3a3f6a; color: #fff; }
-
-    .btn-context {
-      max-width: 780px;
-      margin: 0 auto 20px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .btn-load {
-      background: #1e3a2e;
-      color: #81c784;
-      padding: 9px 22px;
-      border: 1px solid #2e5a3e;
-    }
-
+    .btn-context { max-width: 780px; margin: 0 auto 20px; display: flex; justify-content: center; }
+    .btn-load { background: #1e3a2e; color: #81c784; padding: 9px 22px; border: 1px solid #2e5a3e; }
     .btn-load:hover { opacity: 0.85; }
     .btn-load:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    .context-grid {
-      max-width: 780px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .ctx-card {
-      background: #1c1f2e;
-      border-radius: 12px;
-      padding: 16px 18px;
-      min-height: 80px;
-    }
-
+    .context-grid { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .ctx-card { background: #1c1f2e; border-radius: 12px; padding: 16px 18px; min-height: 80px; }
     .ctx-card.team-a-card { border-top: 3px solid #4f6ef7; }
     .ctx-card.team-b-card { border-top: 3px solid #f7714f; }
-
-    .ctx-card h4 {
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .ctx-card h4 { font-size: 0.82rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
     .ctx-card.team-a-card h4 { color: #7d9bff; }
     .ctx-card.team-b-card h4 { color: #ff9b7d; }
-
     .ctx-loading { color: #555; font-size: 0.8rem; text-align: center; padding: 16px 0; }
-
-    .form-row {
-      display: flex;
-      gap: 5px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .form-badge {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 800;
-    }
-
+    .form-row { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
+    .form-badge { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; }
     .form-badge.w { background: #1e3a2e; color: #81c784; }
     .form-badge.d { background: #2e2e1e; color: #ffd54f; }
     .form-badge.l { background: #3a1e1e; color: #e57373; }
-
-    .form-score {
-      font-size: 0.72rem;
-      color: #555;
-      margin-bottom: 12px;
-    }
-
-    .ctx-sub {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #555;
-      margin-bottom: 6px;
-    }
-
+    .form-score { font-size: 0.72rem; color: #555; margin-bottom: 12px; }
+    .ctx-sub { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #555; margin-bottom: 6px; }
     .injury-list { list-style: none; }
-
-    .injury-list li {
-      font-size: 0.8rem;
-      color: #ccc;
-      padding: 4px 0;
-      border-bottom: 1px solid #1e2138;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    .injury-list li { font-size: 0.8rem; color: #ccc; padding: 4px 0; border-bottom: 1px solid #1e2138; display: flex; justify-content: space-between; gap: 8px; }
     .injury-list li:last-child { border-bottom: none; }
     .injury-type { color: #e57373; font-size: 0.72rem; text-align: right; flex-shrink: 0; }
     .no-injury { color: #444; font-size: 0.8rem; font-style: italic; }
@@ -421,37 +129,19 @@
 <div class="results" id="results">
   <div class="card team-a-card">
     <h3 id="res-name-a">Equipe A</h3>
-    <div class="stat-row">
-      <span class="stat-label">Moy. xG</span>
-      <span class="stat-value" id="res-a-xg">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-label">Moy. xGC</span>
-      <span class="stat-value" id="res-a-xgc">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-label">Diff. xG</span>
-      <span class="stat-value" id="res-a-diff">—</span>
-    </div>
+    <div class="stat-row"><span class="stat-label">Moy. xG</span><span class="stat-value" id="res-a-xg">—</span></div>
+    <div class="stat-row"><span class="stat-label">Moy. xGC</span><span class="stat-value" id="res-a-xgc">—</span></div>
+    <div class="stat-row"><span class="stat-label">Diff. xG</span><span class="stat-value" id="res-a-diff">—</span></div>
   </div>
   <div class="card team-b-card">
     <h3 id="res-name-b">Equipe B</h3>
-    <div class="stat-row">
-      <span class="stat-label">Moy. xG</span>
-      <span class="stat-value" id="res-b-xg">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-label">Moy. xGC</span>
-      <span class="stat-value" id="res-b-xgc">—</span>
-    </div>
-    <div class="stat-row">
-      <span class="stat-label">Diff. xG</span>
-      <span class="stat-value" id="res-b-diff">—</span>
-    </div>
+    <div class="stat-row"><span class="stat-label">Moy. xG</span><span class="stat-value" id="res-b-xg">—</span></div>
+    <div class="stat-row"><span class="stat-label">Moy. xGC</span><span class="stat-value" id="res-b-xgc">—</span></div>
+    <div class="stat-row"><span class="stat-label">Diff. xG</span><span class="stat-value" id="res-b-diff">—</span></div>
   </div>
 </div>
 
-<div class="prediction" id="pred-card">
+<div class="prediction">
   <h3>Prédiction du prochain match</h3>
   <div class="pred-scores">
     <span class="pred-a" id="pred-a">—</span>
@@ -463,22 +153,9 @@
 
 <script>
   let rows = [];
-
-  function addRow() {
-    rows.push({ axg: '', axgc: '', bxg: '', bxgc: '' });
-    renderTable();
-  }
-
-  function removeRow(i) {
-    rows.splice(i, 1);
-    renderTable();
-  }
-
-  function setValue(i, field, val) {
-    rows[i][field] = val === '' ? '' : parseFloat(val);
-    computeAndUpdate();
-  }
-
+  function addRow() { rows.push({ axg: '', axgc: '', bxg: '', bxgc: '' }); renderTable(); }
+  function removeRow(i) { rows.splice(i, 1); renderTable(); }
+  function setValue(i, field, val) { rows[i][field] = val === '' ? '' : parseFloat(val); computeAndUpdate(); }
   function renderTable() {
     const body = document.getElementById('body');
     body.innerHTML = '';
@@ -487,89 +164,43 @@
     } else {
       rows.forEach((r, i) => {
         const tr = document.createElement('tr');
-        tr.innerHTML = `
-          <td class="row-num" style="cursor:pointer;color:#555" title="Supprimer" onclick="removeRow(${i})">✕</td>
-          <td class="col-a"><input type="number" min="0" step="0.01" placeholder="0.00"
-            value="${r.axg !== '' ? r.axg : ''}"
-            oninput="setValue(${i},'axg',this.value)" /></td>
-          <td><input type="number" min="0" step="0.01" placeholder="0.00"
-            value="${r.axgc !== '' ? r.axgc : ''}"
-            oninput="setValue(${i},'axgc',this.value)" /></td>
-          <td class="col-b"><input type="number" min="0" step="0.01" placeholder="0.00"
-            value="${r.bxg !== '' ? r.bxg : ''}"
-            oninput="setValue(${i},'bxg',this.value)" /></td>
-          <td><input type="number" min="0" step="0.01" placeholder="0.00"
-            value="${r.bxgc !== '' ? r.bxgc : ''}"
-            oninput="setValue(${i},'bxgc',this.value)" /></td>`;
+        tr.innerHTML = `<td class="row-num" style="cursor:pointer;color:#555" title="Supprimer" onclick="removeRow(${i})">✕</td><td class="col-a"><input type="number" min="0" step="0.01" placeholder="0.00" value="${r.axg !== '' ? r.axg : ''}" oninput="setValue(${i},'axg',this.value)" /></td><td><input type="number" min="0" step="0.01" placeholder="0.00" value="${r.axgc !== '' ? r.axgc : ''}" oninput="setValue(${i},'axgc',this.value)" /></td><td class="col-b"><input type="number" min="0" step="0.01" placeholder="0.00" value="${r.bxg !== '' ? r.bxg : ''}" oninput="setValue(${i},'bxg',this.value)" /></td><td><input type="number" min="0" step="0.01" placeholder="0.00" value="${r.bxgc !== '' ? r.bxgc : ''}" oninput="setValue(${i},'bxgc',this.value)" /></td>`;
         body.appendChild(tr);
       });
     }
     computeAndUpdate();
   }
-
-  function avg(arr) {
-    const vals = arr.filter(v => v !== '' && v !== null && !isNaN(v));
-    if (vals.length === 0) return null;
-    return vals.reduce((s, v) => s + v, 0) / vals.length;
-  }
-
-  function fmt(v) {
-    return v === null ? '—' : v.toFixed(2);
-  }
-
-  function fmtDiff(v) {
-    if (v === null) return '—';
-    const s = (v >= 0 ? '+' : '') + v.toFixed(2);
-    return s;
-  }
-
+  function avg(arr) { const vals = arr.filter(v => v !== '' && v !== null && !isNaN(v)); if (vals.length === 0) return null; return vals.reduce((s, v) => s + v, 0) / vals.length; }
+  function fmt(v) { return v === null ? '—' : v.toFixed(2); }
+  function fmtDiff(v) { if (v === null) return '—'; return (v >= 0 ? '+' : '') + v.toFixed(2); }
   function computeAndUpdate() {
-    const aXg  = avg(rows.map(r => r.axg));
-    const aXgc = avg(rows.map(r => r.axgc));
-    const bXg  = avg(rows.map(r => r.bxg));
-    const bXgc = avg(rows.map(r => r.bxgc));
-
-    document.getElementById('avg-a-xg').textContent  = fmt(aXg);
+    const aXg = avg(rows.map(r => r.axg)), aXgc = avg(rows.map(r => r.axgc));
+    const bXg = avg(rows.map(r => r.bxg)), bXgc = avg(rows.map(r => r.bxgc));
+    document.getElementById('avg-a-xg').textContent = fmt(aXg);
     document.getElementById('avg-a-xgc').textContent = fmt(aXgc);
-    document.getElementById('avg-b-xg').textContent  = fmt(bXg);
+    document.getElementById('avg-b-xg').textContent = fmt(bXg);
     document.getElementById('avg-b-xgc').textContent = fmt(bXgc);
-
-    document.getElementById('res-a-xg').textContent   = fmt(aXg);
-    document.getElementById('res-a-xgc').textContent  = fmt(aXgc);
-    document.getElementById('res-b-xg').textContent   = fmt(bXg);
-    document.getElementById('res-b-xgc').textContent  = fmt(bXgc);
-
+    document.getElementById('res-a-xg').textContent = fmt(aXg);
+    document.getElementById('res-a-xgc').textContent = fmt(aXgc);
+    document.getElementById('res-b-xg').textContent = fmt(bXg);
+    document.getElementById('res-b-xgc').textContent = fmt(bXgc);
     const aDiff = (aXg !== null && aXgc !== null) ? aXg - aXgc : null;
     const bDiff = (bXg !== null && bXgc !== null) ? bXg - bXgc : null;
-    const dA = document.getElementById('res-a-diff');
-    const dB = document.getElementById('res-b-diff');
-    dA.textContent = fmtDiff(aDiff);
-    dA.style.color = aDiff === null ? '#fff' : (aDiff >= 0 ? '#81c784' : '#e57373');
-    dB.textContent = fmtDiff(bDiff);
-    dB.style.color = bDiff === null ? '#fff' : (bDiff >= 0 ? '#81c784' : '#e57373');
-
+    const dA = document.getElementById('res-a-diff'), dB = document.getElementById('res-b-diff');
+    dA.textContent = fmtDiff(aDiff); dA.style.color = aDiff === null ? '#fff' : (aDiff >= 0 ? '#81c784' : '#e57373');
+    dB.textContent = fmtDiff(bDiff); dB.style.color = bDiff === null ? '#fff' : (bDiff >= 0 ? '#81c784' : '#e57373');
     const predA = (aXg !== null && bXgc !== null) ? (aXg + bXgc) / 2 : null;
     const predB = (bXg !== null && aXgc !== null) ? (bXg + aXgc) / 2 : null;
     document.getElementById('pred-a').textContent = fmt(predA);
     document.getElementById('pred-b').textContent = fmt(predB);
   }
-
   function updateHeaders() {
-    const a = document.getElementById('nameA').value || 'A';
-    const b = document.getElementById('nameB').value || 'B';
-    document.getElementById('hdr-a-xg').textContent  = `xG ${a}`;
-    document.getElementById('hdr-a-xgc').textContent = `xGC ${a}`;
-    document.getElementById('hdr-b-xg').textContent  = `xG ${b}`;
-    document.getElementById('hdr-b-xgc').textContent = `xGC ${b}`;
-    document.getElementById('res-name-a').textContent = a;
-    document.getElementById('res-name-b').textContent = b;
+    const a = document.getElementById('nameA').value || 'A', b = document.getElementById('nameB').value || 'B';
+    document.getElementById('hdr-a-xg').textContent = `xG ${a}`; document.getElementById('hdr-a-xgc').textContent = `xGC ${a}`;
+    document.getElementById('hdr-b-xg').textContent = `xG ${b}`; document.getElementById('hdr-b-xgc').textContent = `xGC ${b}`;
+    document.getElementById('res-name-a').textContent = a; document.getElementById('res-name-b').textContent = b;
   }
-
-  function clearAll() {
-    rows = [];
-    renderTable();
-  }
-
+  function clearAll() { rows = []; renderTable(); }
   for (let i = 0; i < 5; i++) addRow();
 </script>
 
@@ -579,25 +210,18 @@
 <div class="api-key-bar">
   <input id="apiKey" type="password" placeholder="Clé API-Football (RapidAPI)" />
 </div>
-
 <div class="btn-context">
   <button class="btn-add btn-load" id="btnLoad" onclick="loadContext()">Charger forme + blessures</button>
 </div>
-
 <div class="context-grid">
-  <div class="ctx-card team-a-card" id="ctx-a">
-    <h4 id="ctx-title-a">Equipe A</h4>
-    <p class="ctx-loading">—</p>
-  </div>
-  <div class="ctx-card team-b-card" id="ctx-b">
-    <h4 id="ctx-title-b">Equipe B</h4>
-    <p class="ctx-loading">—</p>
-  </div>
+  <div class="ctx-card team-a-card" id="ctx-a"><h4 id="ctx-title-a">Equipe A</h4><p class="ctx-loading">—</p></div>
+  <div class="ctx-card team-b-card" id="ctx-b"><h4 id="ctx-title-b">Equipe B</h4><p class="ctx-loading">—</p></div>
 </div>
 
 <script>
   const API_HOST = 'api-football-v1.p.rapidapi.com';
   const API_BASE = 'https://' + API_HOST + '/v3';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   const savedKey = localStorage.getItem('xg_api_key');
   if (savedKey) document.getElementById('apiKey').value = savedKey;
@@ -617,10 +241,7 @@
     const url = new URL(API_BASE + path);
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
     const res = await fetch(url.toString(), {
-      headers: {
-        'x-rapidapi-key': getApiKey(),
-        'x-rapidapi-host': API_HOST
-      }
+      headers: { 'x-rapidapi-key': getApiKey(), 'x-rapidapi-host': API_HOST }
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
@@ -629,142 +250,87 @@
   async function loadContext() {
     const key = getApiKey();
     if (!key) { alert('Entre ta clé API d\'abord.'); return; }
-
     const nameA = document.getElementById('nameA').value.trim() || 'Equipe A';
     const nameB = document.getElementById('nameB').value.trim() || 'Equipe B';
-
     document.getElementById('ctx-title-a').textContent = nameA;
     document.getElementById('ctx-title-b').textContent = nameB;
     document.getElementById('btnLoad').disabled = true;
-
-    setLoading('ctx-a');
-    setLoading('ctx-b');
-
-    await Promise.all([
-      fetchAndDisplay(nameA, 'ctx-a'),
-      fetchAndDisplay(nameB, 'ctx-b')
-    ]);
-
+    setLoading('ctx-a'); setLoading('ctx-b');
+    // Séquentiel pour respecter le rate limit du plan gratuit
+    await fetchAndDisplay(nameA, 'ctx-a');
+    await sleep(500);
+    await fetchAndDisplay(nameB, 'ctx-b');
     document.getElementById('btnLoad').disabled = false;
   }
 
   function setLoading(id) {
-    const card = document.getElementById(id);
-    const h4 = card.querySelector('h4');
-    card.innerHTML = '';
-    card.appendChild(h4);
-    const p = document.createElement('p');
-    p.className = 'ctx-loading';
-    p.textContent = 'Chargement…';
-    card.appendChild(p);
+    const card = document.getElementById(id), h4 = card.querySelector('h4');
+    card.innerHTML = ''; card.appendChild(h4);
+    const p = document.createElement('p'); p.className = 'ctx-loading'; p.textContent = 'Chargement…'; card.appendChild(p);
   }
 
   async function fetchAndDisplay(name, cardId) {
-    const card = document.getElementById(cardId);
-    const h4 = card.querySelector('h4');
+    const card = document.getElementById(cardId), h4 = card.querySelector('h4');
     try {
       const teamRes = await apiFetch('/teams', { name });
-      if (!teamRes.response || teamRes.response.length === 0) {
-        showError(card, h4, 'Équipe introuvable — vérifie le nom exact');
-        return;
-      }
+      if (!teamRes.response || teamRes.response.length === 0) { showError(card, h4, 'Équipe introuvable — vérifie le nom exact'); return; }
       const team = teamRes.response[0].team;
       h4.innerHTML = `<img src="${team.logo}" style="width:20px;height:20px;object-fit:contain;" /> ${team.name}`;
 
+      await sleep(400);
       const fixRes = await apiFetch('/fixtures', { team: team.id, last: 5 });
       const fixtures = (fixRes.response || []).reverse();
 
-      const season = currentSeason();
-      const injRes = await apiFetch('/injuries', { team: team.id, season });
+      await sleep(400);
+      const injRes = await apiFetch('/injuries', { team: team.id, season: currentSeason() });
       const injuries = injRes.response || [];
 
-      card.innerHTML = '';
-      card.appendChild(h4);
+      card.innerHTML = ''; card.appendChild(h4);
 
       if (fixtures.length > 0) {
-        const subForm = document.createElement('p');
-        subForm.className = 'ctx-sub';
-        subForm.textContent = 'Forme (5 derniers matchs)';
-        card.appendChild(subForm);
-
-        const formRow = document.createElement('div');
-        formRow.className = 'form-row';
-        const scoreRow = document.createElement('div');
-        scoreRow.className = 'form-score';
+        const subForm = document.createElement('p'); subForm.className = 'ctx-sub'; subForm.textContent = 'Forme (5 derniers matchs)'; card.appendChild(subForm);
+        const formRow = document.createElement('div'); formRow.className = 'form-row';
+        const scoreRow = document.createElement('div'); scoreRow.className = 'form-score';
         const scores = [];
-
         fixtures.forEach(f => {
           const isHome = f.teams.home.id === team.id;
-          const goalsFor = isHome ? f.goals.home : f.goals.away;
-          const goalsAgainst = isHome ? f.goals.away : f.goals.home;
-          let result = 'd';
-          if (goalsFor > goalsAgainst) result = 'w';
-          else if (goalsFor < goalsAgainst) result = 'l';
-
+          const gF = isHome ? f.goals.home : f.goals.away;
+          const gA = isHome ? f.goals.away : f.goals.home;
+          const result = gF > gA ? 'w' : gF < gA ? 'l' : 'd';
           const badge = document.createElement('div');
           badge.className = 'form-badge ' + result;
           badge.textContent = result === 'w' ? 'V' : result === 'd' ? 'N' : 'D';
           badge.title = `${f.teams.home.name} ${f.goals.home}-${f.goals.away} ${f.teams.away.name}`;
           formRow.appendChild(badge);
-
-          const opp = isHome ? f.teams.away.name : f.teams.home.name;
-          const loc = isHome ? '(D)' : '(E)';
-          scores.push(`${goalsFor}-${goalsAgainst} vs ${opp} ${loc}`);
+          scores.push(`${gF}-${gA} vs ${isHome ? f.teams.away.name : f.teams.home.name} ${isHome ? '(D)' : '(E)'}`);
         });
-
         card.appendChild(formRow);
-        scoreRow.textContent = scores.join('  ·  ');
-        card.appendChild(scoreRow);
+        scoreRow.textContent = scores.join('  ·  '); card.appendChild(scoreRow);
       }
 
-      const subInj = document.createElement('p');
-      subInj.className = 'ctx-sub';
-      subInj.textContent = 'Blessés / Suspendus';
-      card.appendChild(subInj);
-
+      const subInj = document.createElement('p'); subInj.className = 'ctx-sub'; subInj.textContent = 'Blessés / Suspendus'; card.appendChild(subInj);
       if (injuries.length === 0) {
-        const none = document.createElement('p');
-        none.className = 'no-injury';
-        none.textContent = 'Aucune blessure connue';
-        card.appendChild(none);
+        const none = document.createElement('p'); none.className = 'no-injury'; none.textContent = 'Aucune blessure connue'; card.appendChild(none);
       } else {
-        const ul = document.createElement('ul');
-        ul.className = 'injury-list';
+        const ul = document.createElement('ul'); ul.className = 'injury-list';
         injuries.slice(0, 8).forEach(inj => {
           const li = document.createElement('li');
           li.innerHTML = `<span>${inj.player.name}</span><span class="injury-type">${inj.player.reason || inj.player.type || '—'}</span>`;
           ul.appendChild(li);
         });
-        if (injuries.length > 8) {
-          const li = document.createElement('li');
-          li.style.color = '#555';
-          li.textContent = `+ ${injuries.length - 8} autres`;
-          ul.appendChild(li);
-        }
+        if (injuries.length > 8) { const li = document.createElement('li'); li.style.color = '#555'; li.textContent = `+ ${injuries.length - 8} autres`; ul.appendChild(li); }
         card.appendChild(ul);
       }
-
-    } catch (e) {
-      showError(card, h4, 'Erreur API : ' + e.message);
-    }
+    } catch (e) { showError(card, h4, 'Erreur API : ' + e.message); }
   }
 
   function showError(card, h4, msg) {
-    card.innerHTML = '';
-    card.appendChild(h4);
-    const p = document.createElement('p');
-    p.className = 'ctx-loading';
-    p.style.color = '#e57373';
-    p.textContent = msg;
-    card.appendChild(p);
+    card.innerHTML = ''; card.appendChild(h4);
+    const p = document.createElement('p'); p.className = 'ctx-loading'; p.style.color = '#e57373'; p.textContent = msg; card.appendChild(p);
   }
 
-  document.getElementById('nameA').addEventListener('input', () => {
-    document.getElementById('ctx-title-a').textContent = document.getElementById('nameA').value || 'Equipe A';
-  });
-  document.getElementById('nameB').addEventListener('input', () => {
-    document.getElementById('ctx-title-b').textContent = document.getElementById('nameB').value || 'Equipe B';
-  });
+  document.getElementById('nameA').addEventListener('input', () => { document.getElementById('ctx-title-a').textContent = document.getElementById('nameA').value || 'Equipe A'; });
+  document.getElementById('nameB').addEventListener('input', () => { document.getElementById('ctx-title-b').textContent = document.getElementById('nameB').value || 'Equipe B'; });
 </script>
 </body>
 </html>
