@@ -626,6 +626,8 @@
     return now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
   }
 
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+
   async function apiFetch(path, params) {
     const url = new URL(API_BASE + path);
     Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -653,10 +655,10 @@
     setLoading('ctx-a');
     setLoading('ctx-b');
 
-    await Promise.all([
-      fetchAndDisplay(nameA, 'ctx-a'),
-      fetchAndDisplay(nameB, 'ctx-b')
-    ]);
+    // Séquentiel pour respecter le rate limit du plan gratuit
+    await fetchAndDisplay(nameA, 'ctx-a');
+    await sleep(500);
+    await fetchAndDisplay(nameB, 'ctx-b');
 
     document.getElementById('btnLoad').disabled = false;
   }
@@ -685,11 +687,11 @@
       const team = teamRes.response[0].team;
       h4.innerHTML = `<img src="${team.logo}" style="width:20px;height:20px;object-fit:contain;" /> ${team.name}`;
 
-      // 2. Last 5 fixtures
+      await sleep(400);
       const fixRes = await apiFetch('/fixtures', { team: team.id, last: 5 });
       const fixtures = (fixRes.response || []).reverse();
 
-      // 3. Injuries
+      await sleep(400);
       const season = currentSeason();
       const injRes = await apiFetch('/injuries', { team: team.id, season });
       const injuries = injRes.response || [];
