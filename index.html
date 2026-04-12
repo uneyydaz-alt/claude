@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculateur xG</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f1117;
+      color: #e0e0e0;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+      margin-bottom: 28px;
+    }
+
+    .team-names {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto 20px;
+    }
+
+    .team-names input {
+      background: #1c1f2e;
+      border: 1px solid #2e3250;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 14px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .team-names input:focus { border-color: #4f6ef7; }
+
+    .table-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 2px solid #2e3250;
+    }
+
+    thead th.team-a { color: #4f6ef7; }
+    thead th.team-b { color: #f7714f; }
+    thead th.row-num { color: #555; width: 40px; }
+
+    tbody tr:hover td { background: #1a1d2c; }
+
+    tbody td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e2138;
+    }
+
+    tbody td.row-num {
+      text-align: center;
+      color: #444;
+      font-size: 0.8rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      padding: 7px 10px;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus {
+      background: #1c1f2e;
+      border-color: #3a3f6a;
+    }
+
+    .col-a { border-left: 3px solid #2e3d8a; }
+    .col-b { border-left: 3px solid #8a3e2e; }
+
+    tfoot td {
+      padding: 10px 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-top: 2px solid #2e3250;
+    }
+
+    tfoot .label { color: #888; font-size: 0.75rem; text-transform: uppercase; }
+    tfoot .avg-a { color: #7d9bff; text-align: center; }
+    tfoot .avg-b { color: #ff9b7d; text-align: center; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 20px auto 28px;
+      max-width: 780px;
+    }
+
+    button {
+      padding: 9px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-add    { background: #2d3561; color: #a0b0ff; }
+    .btn-clear  { background: #2a1a1a; color: #ff9b7d; }
+    .btn-add:hover   { opacity: 0.85; }
+    .btn-clear:hover { opacity: 0.85; }
+
+    .results {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: #1c1f2e;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .card.team-a-card { border-top: 3px solid #4f6ef7; }
+    .card.team-b-card { border-top: 3px solid #f7714f; }
+
+    .card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    .card.team-a-card h3 { color: #7d9bff; }
+    .card.team-b-card h3 { color: #ff9b7d; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #252840;
+      font-size: 0.88rem;
+    }
+
+    .stat-row:last-child { border-bottom: none; }
+    .stat-label { color: #888; }
+    .stat-value { font-weight: 700; font-size: 1rem; color: #fff; }
+
+    .prediction {
+      max-width: 780px;
+      margin: 16px auto 0;
+      background: #1c1f2e;
+      border-radius: 12px;
+      padding: 18px 20px;
+      border-top: 3px solid #4caf50;
+    }
+
+    .prediction h3 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #81c784;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .pred-scores {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .pred-a { color: #7d9bff; }
+    .pred-sep { color: #555; font-size: 1.4rem; }
+    .pred-b { color: #ff9b7d; }
+
+    .pred-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: #666;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #444;
+      font-size: 0.85rem;
+      padding: 16px 0 8px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Calculateur xG</h1>
+<p class="subtitle">Entrez les xG et xG concédés pour calculer la moyenne et la prédiction du match</p>
+
+<div class="team-names">
+  <input id="nameA" type="text" placeholder="Equipe A" value="Equipe A" oninput="updateHeaders()" />
+  <input id="nameB" type="text" placeholder="Equipe B" value="Equipe B" oninput="updateHeaders()" />
+</div>
+
+<div class="table-wrapper">
+  <table id="xg-table">
+    <thead>
+      <tr>
+        <th class="row-num">#</th>
+        <th class="team-a" id="hdr-a-xg">xG A</th>
+        <th class="team-a" id="hdr-a-xgc">xGC A</th>
+        <th class="team-b" id="hdr-b-xg">xG B</th>
+        <th class="team-b" id="hdr-b-xgc">xGC B</th>
+      </tr>
+    </thead>
+    <tbody id="body"></tbody>
+    <tfoot>
+      <tr>
+        <td class="label" style="text-align:right">Moy.</td>
+        <td class="avg-a" id="avg-a-xg">—</td>
+        <td class="avg-a" id="avg-a-xgc">—</td>
+        <td class="avg-b" id="avg-b-xg">—</td>
+        <td class="avg-b" id="avg-b-xgc">—</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<div class="actions">
+  <button class="btn-add" onclick="addRow()">+ Ajouter un match</button>
+  <button class="btn-clear" onclick="clearAll()">Tout effacer</button>
+</div>
+
+<div class="results" id="results">
+  <div class="card team-a-card">
+    <h3 id="res-name-a">Equipe A</h3>
+    <div class="stat-row">
+      <span class="stat-label">Moy. xG</span>
+      <span class="stat-value" id="res-a-xg">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Moy. xGC</span>
+      <span class="stat-value" id="res-a-xgc">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Diff. xG</span>
+      <span class="stat-value" id="res-a-diff">—</span>
+    </div>
+  </div>
+  <div class="card team-b-card">
+    <h3 id="res-name-b">Equipe B</h3>
+    <div class="stat-row">
+      <span class="stat-label">Moy. xG</span>
+      <span class="stat-value" id="res-b-xg">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Moy. xGC</span>
+      <span class="stat-value" id="res-b-xgc">—</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">Diff. xG</span>
+      <span class="stat-value" id="res-b-diff">—</span>
+    </div>
+  </div>
+</div>
+
+<div class="prediction" id="pred-card">
+  <h3>Prédiction du prochain match</h3>
+  <div class="pred-scores">
+    <span class="pred-a" id="pred-a">—</span>
+    <span class="pred-sep">vs</span>
+    <span class="pred-b" id="pred-b">—</span>
+  </div>
+  <p class="pred-note">Basé sur : (Moy. xG équipe + Moy. xGC adversaire) / 2</p>
+</div>
+
+<script>
+  let rows = [];
+
+  function addRow() {
+    rows.push({ axg: '', axgc: '', bxg: '', bxgc: '' });
+    renderTable();
+  }
+
+  function removeRow(i) {
+    rows.splice(i, 1);
+    renderTable();
+  }
+
+  function setValue(i, field, val) {
+    rows[i][field] = val === '' ? '' : parseFloat(val);
+    computeAndUpdate();
+  }
+
+  function renderTable() {
+    const body = document.getElementById('body');
+    body.innerHTML = '';
+    if (rows.length === 0) {
+      body.innerHTML = '<tr><td colspan="5" class="empty-msg">Aucun match — cliquez sur "Ajouter un match"</td></tr>';
+    } else {
+      rows.forEach((r, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="row-num" style="cursor:pointer;color:#555" title="Supprimer" onclick="removeRow(${i})">✕</td>
+          <td class="col-a"><input type="number" min="0" step="0.01" placeholder="0.00"
+            value="${r.axg !== '' ? r.axg : ''}"
+            oninput="setValue(${i},'axg',this.value)" /></td>
+          <td><input type="number" min="0" step="0.01" placeholder="0.00"
+            value="${r.axgc !== '' ? r.axgc : ''}"
+            oninput="setValue(${i},'axgc',this.value)" /></td>
+          <td class="col-b"><input type="number" min="0" step="0.01" placeholder="0.00"
+            value="${r.bxg !== '' ? r.bxg : ''}"
+            oninput="setValue(${i},'bxg',this.value)" /></td>
+          <td><input type="number" min="0" step="0.01" placeholder="0.00"
+            value="${r.bxgc !== '' ? r.bxgc : ''}"
+            oninput="setValue(${i},'bxgc',this.value)" /></td>`;
+        body.appendChild(tr);
+      });
+    }
+    computeAndUpdate();
+  }
+
+  function avg(arr) {
+    const vals = arr.filter(v => v !== '' && v !== null && !isNaN(v));
+    if (vals.length === 0) return null;
+    return vals.reduce((s, v) => s + v, 0) / vals.length;
+  }
+
+  function fmt(v) {
+    return v === null ? '—' : v.toFixed(2);
+  }
+
+  function fmtDiff(v) {
+    if (v === null) return '—';
+    const s = (v >= 0 ? '+' : '') + v.toFixed(2);
+    return s;
+  }
+
+  function computeAndUpdate() {
+    const aXg  = avg(rows.map(r => r.axg));
+    const aXgc = avg(rows.map(r => r.axgc));
+    const bXg  = avg(rows.map(r => r.bxg));
+    const bXgc = avg(rows.map(r => r.bxgc));
+
+    document.getElementById('avg-a-xg').textContent  = fmt(aXg);
+    document.getElementById('avg-a-xgc').textContent = fmt(aXgc);
+    document.getElementById('avg-b-xg').textContent  = fmt(bXg);
+    document.getElementById('avg-b-xgc').textContent = fmt(bXgc);
+
+    document.getElementById('res-a-xg').textContent   = fmt(aXg);
+    document.getElementById('res-a-xgc').textContent  = fmt(aXgc);
+    document.getElementById('res-b-xg').textContent   = fmt(bXg);
+    document.getElementById('res-b-xgc').textContent  = fmt(bXgc);
+
+    const aDiff = (aXg !== null && aXgc !== null) ? aXg - aXgc : null;
+    const bDiff = (bXg !== null && bXgc !== null) ? bXg - bXgc : null;
+    const dA = document.getElementById('res-a-diff');
+    const dB = document.getElementById('res-b-diff');
+    dA.textContent = fmtDiff(aDiff);
+    dA.style.color = aDiff === null ? '#fff' : (aDiff >= 0 ? '#81c784' : '#e57373');
+    dB.textContent = fmtDiff(bDiff);
+    dB.style.color = bDiff === null ? '#fff' : (bDiff >= 0 ? '#81c784' : '#e57373');
+
+    const predA = (aXg !== null && bXgc !== null) ? (aXg + bXgc) / 2 : null;
+    const predB = (bXg !== null && aXgc !== null) ? (bXg + aXgc) / 2 : null;
+    document.getElementById('pred-a').textContent = fmt(predA);
+    document.getElementById('pred-b').textContent = fmt(predB);
+  }
+
+  function updateHeaders() {
+    const a = document.getElementById('nameA').value || 'A';
+    const b = document.getElementById('nameB').value || 'B';
+    document.getElementById('hdr-a-xg').textContent  = `xG ${a}`;
+    document.getElementById('hdr-a-xgc').textContent = `xGC ${a}`;
+    document.getElementById('hdr-b-xg').textContent  = `xG ${b}`;
+    document.getElementById('hdr-b-xgc').textContent = `xGC ${b}`;
+    document.getElementById('res-name-a').textContent = a;
+    document.getElementById('res-name-b').textContent = b;
+  }
+
+  function clearAll() {
+    rows = [];
+    renderTable();
+  }
+
+  for (let i = 0; i < 5; i++) addRow();
+</script>
+</body>
+</html>
