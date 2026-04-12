@@ -235,6 +235,148 @@
       font-size: 0.85rem;
       padding: 16px 0 8px;
     }
+
+    /* ── Contexte section ── */
+    .section-divider {
+      max-width: 780px;
+      margin: 32px auto 24px;
+      border: none;
+      border-top: 1px solid #2e3250;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #555;
+      margin-bottom: 16px;
+    }
+
+    .api-key-bar {
+      max-width: 780px;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .api-key-bar input {
+      flex: 1;
+      background: #1c1f2e;
+      border: 1px solid #2e3250;
+      border-radius: 8px;
+      color: #aaa;
+      font-size: 0.8rem;
+      padding: 9px 14px;
+      outline: none;
+      font-family: monospace;
+    }
+
+    .api-key-bar input:focus { border-color: #3a3f6a; color: #fff; }
+
+    .btn-context {
+      max-width: 780px;
+      margin: 0 auto 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-load {
+      background: #1e3a2e;
+      color: #81c784;
+      padding: 9px 22px;
+      border: 1px solid #2e5a3e;
+    }
+
+    .btn-load:hover { opacity: 0.85; }
+    .btn-load:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .context-grid {
+      max-width: 780px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .ctx-card {
+      background: #1c1f2e;
+      border-radius: 12px;
+      padding: 16px 18px;
+      min-height: 80px;
+    }
+
+    .ctx-card.team-a-card { border-top: 3px solid #4f6ef7; }
+    .ctx-card.team-b-card { border-top: 3px solid #f7714f; }
+
+    .ctx-card h4 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctx-card.team-a-card h4 { color: #7d9bff; }
+    .ctx-card.team-b-card h4 { color: #ff9b7d; }
+
+    .ctx-loading { color: #555; font-size: 0.8rem; text-align: center; padding: 16px 0; }
+
+    .form-row {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .form-badge.w { background: #1e3a2e; color: #81c784; }
+    .form-badge.d { background: #2e2e1e; color: #ffd54f; }
+    .form-badge.l { background: #3a1e1e; color: #e57373; }
+
+    .form-score {
+      font-size: 0.72rem;
+      color: #555;
+      margin-bottom: 12px;
+    }
+
+    .ctx-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    .injury-list { list-style: none; }
+
+    .injury-list li {
+      font-size: 0.8rem;
+      color: #ccc;
+      padding: 4px 0;
+      border-bottom: 1px solid #1e2138;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .injury-list li:last-child { border-bottom: none; }
+    .injury-type { color: #e57373; font-size: 0.72rem; text-align: right; flex-shrink: 0; }
+    .no-injury { color: #444; font-size: 0.8rem; font-style: italic; }
   </style>
 </head>
 <body>
@@ -429,6 +571,200 @@
   }
 
   for (let i = 0; i < 5; i++) addRow();
+</script>
+
+<hr class="section-divider" />
+<p class="section-title">Contexte des équipes</p>
+
+<div class="api-key-bar">
+  <input id="apiKey" type="password" placeholder="Clé API-Football (RapidAPI)" />
+</div>
+
+<div class="btn-context">
+  <button class="btn-add btn-load" id="btnLoad" onclick="loadContext()">Charger forme + blessures</button>
+</div>
+
+<div class="context-grid">
+  <div class="ctx-card team-a-card" id="ctx-a">
+    <h4 id="ctx-title-a">Equipe A</h4>
+    <p class="ctx-loading">—</p>
+  </div>
+  <div class="ctx-card team-b-card" id="ctx-b">
+    <h4 id="ctx-title-b">Equipe B</h4>
+    <p class="ctx-loading">—</p>
+  </div>
+</div>
+
+<script>
+  const API_HOST = 'api-football-v1.p.rapidapi.com';
+  const API_BASE = 'https://' + API_HOST + '/v3';
+
+  const savedKey = localStorage.getItem('xg_api_key');
+  if (savedKey) document.getElementById('apiKey').value = savedKey;
+
+  function getApiKey() {
+    const k = document.getElementById('apiKey').value.trim();
+    if (k) localStorage.setItem('xg_api_key', k);
+    return k;
+  }
+
+  function currentSeason() {
+    const now = new Date();
+    return now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+  }
+
+  async function apiFetch(path, params) {
+    const url = new URL(API_BASE + path);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    const res = await fetch(url.toString(), {
+      headers: {
+        'x-rapidapi-key': getApiKey(),
+        'x-rapidapi-host': API_HOST
+      }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function loadContext() {
+    const key = getApiKey();
+    if (!key) { alert('Entre ta clé API d\'abord.'); return; }
+
+    const nameA = document.getElementById('nameA').value.trim() || 'Equipe A';
+    const nameB = document.getElementById('nameB').value.trim() || 'Equipe B';
+
+    document.getElementById('ctx-title-a').textContent = nameA;
+    document.getElementById('ctx-title-b').textContent = nameB;
+    document.getElementById('btnLoad').disabled = true;
+
+    setLoading('ctx-a');
+    setLoading('ctx-b');
+
+    await Promise.all([
+      fetchAndDisplay(nameA, 'ctx-a'),
+      fetchAndDisplay(nameB, 'ctx-b')
+    ]);
+
+    document.getElementById('btnLoad').disabled = false;
+  }
+
+  function setLoading(id) {
+    const card = document.getElementById(id);
+    const h4 = card.querySelector('h4');
+    card.innerHTML = '';
+    card.appendChild(h4);
+    const p = document.createElement('p');
+    p.className = 'ctx-loading';
+    p.textContent = 'Chargement…';
+    card.appendChild(p);
+  }
+
+  async function fetchAndDisplay(name, cardId) {
+    const card = document.getElementById(cardId);
+    const h4 = card.querySelector('h4');
+    try {
+      const teamRes = await apiFetch('/teams', { name });
+      if (!teamRes.response || teamRes.response.length === 0) {
+        showError(card, h4, 'Équipe introuvable — vérifie le nom exact');
+        return;
+      }
+      const team = teamRes.response[0].team;
+      h4.innerHTML = `<img src="${team.logo}" style="width:20px;height:20px;object-fit:contain;" /> ${team.name}`;
+
+      const fixRes = await apiFetch('/fixtures', { team: team.id, last: 5 });
+      const fixtures = (fixRes.response || []).reverse();
+
+      const season = currentSeason();
+      const injRes = await apiFetch('/injuries', { team: team.id, season });
+      const injuries = injRes.response || [];
+
+      card.innerHTML = '';
+      card.appendChild(h4);
+
+      if (fixtures.length > 0) {
+        const subForm = document.createElement('p');
+        subForm.className = 'ctx-sub';
+        subForm.textContent = 'Forme (5 derniers matchs)';
+        card.appendChild(subForm);
+
+        const formRow = document.createElement('div');
+        formRow.className = 'form-row';
+        const scoreRow = document.createElement('div');
+        scoreRow.className = 'form-score';
+        const scores = [];
+
+        fixtures.forEach(f => {
+          const isHome = f.teams.home.id === team.id;
+          const goalsFor = isHome ? f.goals.home : f.goals.away;
+          const goalsAgainst = isHome ? f.goals.away : f.goals.home;
+          let result = 'd';
+          if (goalsFor > goalsAgainst) result = 'w';
+          else if (goalsFor < goalsAgainst) result = 'l';
+
+          const badge = document.createElement('div');
+          badge.className = 'form-badge ' + result;
+          badge.textContent = result === 'w' ? 'V' : result === 'd' ? 'N' : 'D';
+          badge.title = `${f.teams.home.name} ${f.goals.home}-${f.goals.away} ${f.teams.away.name}`;
+          formRow.appendChild(badge);
+
+          const opp = isHome ? f.teams.away.name : f.teams.home.name;
+          const loc = isHome ? '(D)' : '(E)';
+          scores.push(`${goalsFor}-${goalsAgainst} vs ${opp} ${loc}`);
+        });
+
+        card.appendChild(formRow);
+        scoreRow.textContent = scores.join('  ·  ');
+        card.appendChild(scoreRow);
+      }
+
+      const subInj = document.createElement('p');
+      subInj.className = 'ctx-sub';
+      subInj.textContent = 'Blessés / Suspendus';
+      card.appendChild(subInj);
+
+      if (injuries.length === 0) {
+        const none = document.createElement('p');
+        none.className = 'no-injury';
+        none.textContent = 'Aucune blessure connue';
+        card.appendChild(none);
+      } else {
+        const ul = document.createElement('ul');
+        ul.className = 'injury-list';
+        injuries.slice(0, 8).forEach(inj => {
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${inj.player.name}</span><span class="injury-type">${inj.player.reason || inj.player.type || '—'}</span>`;
+          ul.appendChild(li);
+        });
+        if (injuries.length > 8) {
+          const li = document.createElement('li');
+          li.style.color = '#555';
+          li.textContent = `+ ${injuries.length - 8} autres`;
+          ul.appendChild(li);
+        }
+        card.appendChild(ul);
+      }
+
+    } catch (e) {
+      showError(card, h4, 'Erreur API : ' + e.message);
+    }
+  }
+
+  function showError(card, h4, msg) {
+    card.innerHTML = '';
+    card.appendChild(h4);
+    const p = document.createElement('p');
+    p.className = 'ctx-loading';
+    p.style.color = '#e57373';
+    p.textContent = msg;
+    card.appendChild(p);
+  }
+
+  document.getElementById('nameA').addEventListener('input', () => {
+    document.getElementById('ctx-title-a').textContent = document.getElementById('nameA').value || 'Equipe A';
+  });
+  document.getElementById('nameB').addEventListener('input', () => {
+    document.getElementById('ctx-title-b').textContent = document.getElementById('nameB').value || 'Equipe B';
+  });
 </script>
 </body>
 </html>
