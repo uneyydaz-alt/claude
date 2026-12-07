@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La petite grenouille</title>
+<meta name="claude:search" content="Écran noir avec un texte blanc qui demande de se concentrer et d'appuyer sur une petite grenouille, puis un second texte qui apparaît après trois secondes pour dire de se rapprocher de l'écran. Il n'y a aucune grenouille : c'est une blague.">
+<style>
+/* VOICE: mystérieux, calme, taquin
+   IDEA: faux « test de concentration » sur écran noir
+   PICTURE: le noir lui-même, où l'on cherche une grenouille qui n'existe pas
+   COLOUR and TYPE: noir pur, texte blanc cassé, serif
+   LAYOUT: deux lignes centrées en haut de l'écran */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#eee;overflow:hidden}
+body{font:clamp(18px,3.2vw,30px)/1.4 Georgia,"Times New Roman",serif}
+.msgs{position:fixed;left:0;right:0;top:28%;text-align:center;padding:0 6vw}
+.msgs p{margin:0 0 .9em;opacity:0;transition:opacity 1.6s ease;text-wrap:balance}
+.msgs p.on{opacity:1}
+#m2{font-size:.72em;color:#aaa}
+@media(prefers-reduced-motion:reduce){.msgs p{transition:none}}
+</style>
+</head>
+<body>
+<div class="msgs">
+  <p id="m1">concentre toi et appuie sur la petite grenouille</p>
+  <p id="m2">rapproche toi de l'écran elle est petite</p>
+</div>
+<script>
+{
+  const DELAI_2E_TEXTE_MS = 3000;
+  const m1 = document.getElementById('m1');
+  const m2 = document.getElementById('m2');
+  requestAnimationFrame(() => m1.classList.add('on'));
+  setTimeout(() => m2.classList.add('on'), DELAI_2E_TEXTE_MS);
+}
+</script>
+</body>
+</html>
