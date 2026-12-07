@@ -10,13 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>La petite grenouille</title>
-<meta name="claude:search" content="Écran noir pensé pour téléphone, avec un texte blanc qui demande de se concentrer et d'appuyer sur une petite grenouille, puis un second texte qui apparaît après trois secondes pour dire de se rapprocher de l'écran. Il n'y a aucune grenouille : c'est une blague.">
+<meta name="claude:search" content="Blague de Noël pour téléphone : un écran noir demande de se concentrer et d'appuyer sur une petite grenouille, puis de se rapprocher de l'écran. Il n'y a aucune grenouille ; quelques secondes plus tard, un visage effrayant surgit en plein écran avec un cri, façon screamer.">
 <style>
-/* VOICE: mystérieux, calme, taquin
-   IDEA: faux « test de concentration » sur écran noir de téléphone
-   PICTURE: le noir lui-même, où l'on cherche une grenouille qui n'existe pas
-   COLOUR and TYPE: noir pur, texte blanc cassé, serif
-   LAYOUT: deux lignes centrées dans le tiers haut, zones sûres respectées */
+/* VOICE: calme et taquin, puis brutal
+   IDEA: faux « test de concentration » qui finit en screamer
+   PICTURE: le noir, puis un visage blafard qui remplit tout l'écran
+   COLOUR and TYPE: noir pur, texte blanc cassé en serif ; rouge sang et blanc au moment du cri
+   LAYOUT: deux lignes dans le tiers haut, puis le visage plein écran */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#eee;overflow:hidden;overscroll-behavior:none}
 body{
@@ -40,7 +40,20 @@ body{
   body{font-size:clamp(18px,4vh,26px)}
   .msgs{top:22%}
 }
-@media(prefers-reduced-motion:reduce){.msgs p{transition:none}}
+
+#scream{position:absolute;inset:0;display:none;background:#000;overflow:hidden}
+#scream.on{display:block;animation:flash .12s steps(2) 8}
+#scream .face{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;
+  animation:jump .18s cubic-bezier(.2,1.6,.4,1) both, shake .06s linear .18s infinite}
+@keyframes flash{0%{background:#fff}50%{background:#8a0000}100%{background:#000}}
+@keyframes jump{from{transform:scale(.15)}to{transform:scale(1)}}
+@keyframes shake{
+  0%{transform:translate(0,0) scale(1.02)}
+  25%{transform:translate(-2.5%,1.5%) scale(1.05) rotate(-1deg)}
+  50%{transform:translate(2%,-2%) scale(1.03) rotate(1deg)}
+  75%{transform:translate(-1.5%,-1%) scale(1.06)}
+  100%{transform:translate(0,0) scale(1.02)}
+}
 </style>
 </head>
 <body>
@@ -48,17 +61,210 @@ body{
   <p id="m1">concentre toi et appuie sur la petite grenouille</p>
   <p id="m2">rapproche toi de l'écran elle est petite</p>
 </div>
+
+<div id="scream" aria-hidden="true">
+  <svg class="face" id="faceSvg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="skin" cx="50%" cy="42%" r="60%">
+        <stop offset="0" stop-color="#e8e4d8"/>
+        <stop offset=".55" stop-color="#a9a594"/>
+        <stop offset="1" stop-color="#2b2820"/>
+      </radialGradient>
+      <radialGradient id="hole" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#000"/>
+        <stop offset=".75" stop-color="#050000"/>
+        <stop offset="1" stop-color="#3a0a08"/>
+      </radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ff2a1a"/>
+        <stop offset="1" stop-color="#ff2a1a" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="rough"><feTurbulence baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+    </defs>
+    <rect width="400" height="700" fill="#120000"/>
+    <g filter="url(#rough)">
+      <ellipse cx="200" cy="350" rx="185" ry="300" fill="url(#skin)"/>
+      <path d="M40 210 Q200 120 360 210 L360 150 Q200 40 40 150Z" fill="#1a1714" opacity=".7"/>
+      <ellipse cx="128" cy="270" rx="58" ry="74" fill="url(#hole)" transform="rotate(-12 128 270)"/>
+      <ellipse cx="272" cy="270" rx="58" ry="74" fill="url(#hole)" transform="rotate(12 272 270)"/>
+      <circle cx="134" cy="278" r="16" fill="url(#glow)"/>
+      <circle cx="266" cy="278" r="16" fill="url(#glow)"/>
+      <circle cx="134" cy="278" r="4" fill="#fff"/>
+      <circle cx="266" cy="278" r="4" fill="#fff"/>
+      <path d="M190 330 L200 395 L210 330 Q200 320 190 330Z" fill="#2a1d16"/>
+      <ellipse cx="200" cy="530" rx="92" ry="138" fill="url(#hole)"/>
+      <path d="M118 455 l14 34 l12 -38 l14 40 l13 -42 l14 42 l15 -43 l14 43 l13 -41 l14 39 l12 -36 l14 32 Q200 400 118 455Z" fill="#d9d2bc"/>
+      <path d="M128 615 l13 -28 l13 32 l14 -34 l14 36 l14 -36 l14 36 l14 -34 l13 32 l13 -28 Q200 690 128 615Z" fill="#cfc7ae"/>
+      <path d="M150 600 Q200 640 250 600 L245 640 Q200 668 155 640Z" fill="#6e0c08" opacity=".85"/>
+      <path d="M82 340 Q90 420 120 470 M318 340 Q310 420 280 470" stroke="#3b342a" stroke-width="6" fill="none" opacity=".6"/>
+      <path d="M120 350 q-8 60 -2 120 M282 350 q8 60 2 120" stroke="#7a0a06" stroke-width="5" fill="none" opacity=".8"/>
+    </g>
+  </svg>
+</div>
+
 <script>
 {
+  // ===== Réglages =====
   const DELAI_2E_TEXTE_MS = 3000;
+  const DELAI_SCREAMER_APRES_2E_TEXTE_MS = 5000;
+  // Si personne n'a encore touché l'écran à ce moment-là, le son ne peut pas jouer
+  // (règle des navigateurs mobiles). true = attendre le premier toucher pour lancer le screamer.
+  const ATTENDRE_UN_TOUCHER = true;
+  // Fichiers à toi, posés à côté de index.html (laisser '' pour le visage et le cri intégrés).
+  const IMAGE_FICHIER = '';   // ex. 'screamer.jpg'
+  const SON_FICHIER = '';     // ex. 'cri.mp3'
+  const VOLUME = 1.0;         // 0 à 1
+
   const m1 = document.getElementById('m1');
   const m2 = document.getElementById('m2');
+  const scream = document.getElementById('scream');
+
   requestAnimationFrame(() => m1.classList.add('on'));
   setTimeout(() => m2.classList.add('on'), DELAI_2E_TEXTE_MS);
 
-  // Empêche le zoom par pincement et double-tap sur iOS Safari, qui ignore user-scalable=no.
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+  if (IMAGE_FICHIER) {
+    const img = new Image();
+    img.className = 'face';
+    img.alt = '';
+    img.onload = () => document.getElementById('faceSvg').replaceWith(img);
+    img.src = IMAGE_FICHIER;
+  }
+
+  // ===== Audio : déverrouillé au premier toucher =====
+  let ctx = null;
+  let unlocked = false;
+  let fichierBuffer = null;
+  let enAttente = false;
+  let parti = false;
+
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+
+  function deverrouiller() {
+    if (unlocked) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ctx = ctx || new AC();
+      const silence = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = silence;
+      src.connect(ctx.destination);
+      src.start(0);
+      const fini = () => {
+        unlocked = true;
+        chargerFichierSon();
+        if (enAttente) lancerScreamer();
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(fini, () => {}); else fini();
+    } catch (_) {}
+  }
+  for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) {
+    document.addEventListener(ev, deverrouiller, { passive: true });
+  }
+
+  function chargerFichierSon() {
+    if (!SON_FICHIER || fichierBuffer || !ctx) return;
+    fetch(SON_FICHIER)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)))
+      .then(buf => { fichierBuffer = buf; })
+      .catch(() => { fichierBuffer = null; });
+  }
+
+  function jouerFichier() {
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain();
+    g.gain.value = VOLUME;
+    src.buffer = fichierBuffer;
+    src.connect(g).connect(ctx.destination);
+    src.start();
+  }
+
+  // Cri synthétisé : trois dents-de-scie désaccordées qui montent puis retombent,
+  // vibrato rapide, filtres de formants, souffle, saturation.
+  function crierSynthese() {
+    const t = ctx.currentTime;
+    const dur = 2.4;
+
+    const sortie = ctx.createGain();
+    sortie.gain.setValueAtTime(0.0001, t);
+    sortie.gain.exponentialRampToValueAtTime(VOLUME, t + 0.04);
+    sortie.gain.setValueAtTime(VOLUME, t + dur - 0.7);
+    sortie.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+
+    const sature = ctx.createWaveShaper();
+    const n = 2048, courbe = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; courbe[i] = Math.tanh(x * 3.5); }
+    sature.curve = courbe;
+
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -10; comp.ratio.value = 8;
+
+    const melange = ctx.createGain();
+    melange.gain.value = 0.35;
+    melange.connect(sature).connect(sortie).connect(comp).connect(ctx.destination);
+
+    const formants = [[850, 4, 1.0], [1650, 6, 0.7], [2900, 8, 0.5]].map(([f, q, g]) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+      const gg = ctx.createGain(); gg.gain.value = g;
+      bp.connect(gg).connect(melange);
+      return bp;
+    });
+
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 9;
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.value = 38;
+    lfo.connect(lfoGain);
+
+    for (const [base, detune] of [[560, 0], [566, 14], [1120, -9]]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.detune.value = detune;
+      o.frequency.setValueAtTime(base * 0.6, t);
+      o.frequency.exponentialRampToValueAtTime(base * 1.25, t + 0.22);
+      o.frequency.exponentialRampToValueAtTime(base * 1.05, t + 1.2);
+      o.frequency.exponentialRampToValueAtTime(base * 0.7, t + dur);
+      lfoGain.connect(o.frequency);
+      for (const f of formants) o.connect(f);
+      o.start(t); o.stop(t + dur);
+    }
+    lfo.start(t); lfo.stop(t + dur);
+
+    const len = Math.floor(ctx.sampleRate * dur);
+    const bruit = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = bruit.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const ns = ctx.createBufferSource();
+    ns.buffer = bruit;
+    const nf = ctx.createBiquadFilter();
+    nf.type = 'bandpass'; nf.frequency.value = 3200; nf.Q.value = 0.9;
+    const ng = ctx.createGain(); ng.gain.value = 0.5;
+    ns.connect(nf).connect(ng).connect(melange);
+    ns.start(t);
+  }
+
+  function lancerScreamer() {
+    if (parti) return;
+    parti = true;
+    enAttente = false;
+    document.querySelector('.msgs').style.display = 'none';
+    scream.classList.add('on');
+    document.querySelector('meta[name=theme-color]').content = '#8a0000';
+    try { if (navigator.vibrate) navigator.vibrate([400, 80, 400, 80, 800]); } catch (_) {}
+    if (ctx && unlocked) {
+      try { if (fichierBuffer) jouerFichier(); else crierSynthese(); } catch (_) {}
+    }
+  }
+
+  setTimeout(() => {
+    if (unlocked || !ATTENDRE_UN_TOUCHER) lancerScreamer();
+    else enAttente = true;
+  }, DELAI_2E_TEXTE_MS + DELAI_SCREAMER_APRES_2E_TEXTE_MS);
 }
 </script>
 </body>
