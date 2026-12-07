@@ -2,22 +2,44 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>La petite grenouille</title>
-<meta name="claude:search" content="Écran noir avec un texte blanc qui demande de se concentrer et d'appuyer sur une petite grenouille, puis un second texte qui apparaît après trois secondes pour dire de se rapprocher de l'écran. Il n'y a aucune grenouille : c'est une blague.">
+<meta name="claude:search" content="Écran noir pensé pour téléphone, avec un texte blanc qui demande de se concentrer et d'appuyer sur une petite grenouille, puis un second texte qui apparaît après trois secondes pour dire de se rapprocher de l'écran. Il n'y a aucune grenouille : c'est une blague.">
 <style>
 /* VOICE: mystérieux, calme, taquin
-   IDEA: faux « test de concentration » sur écran noir
+   IDEA: faux « test de concentration » sur écran noir de téléphone
    PICTURE: le noir lui-même, où l'on cherche une grenouille qui n'existe pas
    COLOUR and TYPE: noir pur, texte blanc cassé, serif
-   LAYOUT: deux lignes centrées en haut de l'écran */
+   LAYOUT: deux lignes centrées dans le tiers haut, zones sûres respectées */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#000;color:#eee;overflow:hidden}
-body{font:clamp(18px,3.2vw,30px)/1.4 Georgia,"Times New Roman",serif}
-.msgs{position:fixed;left:0;right:0;top:28%;text-align:center;padding:0 6vw}
-.msgs p{margin:0 0 .9em;opacity:0;transition:opacity 1.6s ease;text-wrap:balance}
+html,body{margin:0;height:100%;background:#000;color:#eee;overflow:hidden;overscroll-behavior:none}
+body{
+  position:fixed;inset:0;
+  min-height:100vh;min-height:100dvh;
+  font:clamp(20px,6vw,34px)/1.35 Georgia,"Times New Roman",serif;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+  touch-action:manipulation;
+}
+.msgs{
+  position:absolute;left:0;right:0;top:26%;
+  text-align:center;
+  padding:0 max(7vw,env(safe-area-inset-left)) 0 max(7vw,env(safe-area-inset-right));
+}
+.msgs p{margin:0 0 1em;opacity:0;transition:opacity 1.6s ease;text-wrap:balance}
 .msgs p.on{opacity:1}
 #m2{font-size:.72em;color:#aaa}
+@media (orientation:landscape) and (max-height:500px){
+  body{font-size:clamp(18px,4vh,26px)}
+  .msgs{top:22%}
+}
 @media(prefers-reduced-motion:reduce){.msgs p{transition:none}}
 </style>
 </head>
@@ -33,6 +55,10 @@ body{font:clamp(18px,3.2vw,30px)/1.4 Georgia,"Times New Roman",serif}
   const m2 = document.getElementById('m2');
   requestAnimationFrame(() => m1.classList.add('on'));
   setTimeout(() => m2.classList.add('on'), DELAI_2E_TEXTE_MS);
+
+  // Empêche le zoom par pincement et double-tap sur iOS Safari, qui ignore user-scalable=no.
+  document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 }
 </script>
 </body>
