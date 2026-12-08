@@ -10,10 +10,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>La petite grenouille</title>
-<meta name="claude:search" content="Blague de Noël pour téléphone : sur un écran noir, un texte demande de se concentrer et d'appuyer sur une petite grenouille, puis de se rapprocher de l'écran. La grenouille est minuscule et sombre, et saute ailleurs si on la rate de peu. Quand on la touche, une vidéo plein écran d'un lutin qui fonce sur la caméra en hurlant se lance, façon screamer.">
+<meta name="claude:search" content="Blague de Noël pour téléphone : sur un écran noir, un texte demande de se concentrer et d'appuyer sur une petite grenouille, puis de se rapprocher de l'écran. La grenouille est minuscule et sombre, et saute ailleurs si on la rate de peu. Quand on la touche, une vidéo plein écran d'un lutin qui fonce sur la caméra en hurlant se lance, façon screamer, puis un bonhomme de Noël dessiné rit aux éclats avec des phrases moqueuses avant de révéler où est caché le vrai cadeau.">
 <style>
 /* VOICE: calme et taquin, puis brutal
-   IDEA: faux « test de concentration » qui finit en screamer
+   IDEA: faux « test de concentration » qui finit en screamer, puis en blague et en cadeau
    PICTURE: le noir, une grenouille minuscule à peine visible, puis le lutin en plein écran
    COLOUR and TYPE: noir pur, texte blanc cassé en serif, grenouille vert sombre
    LAYOUT: deux lignes dans le tiers haut, la grenouille quelque part plus bas */
@@ -55,14 +55,42 @@ body{
 #scream{position:absolute;inset:0;display:none;background:#000;overflow:hidden}
 #scream.on{display:block}
 #scream .face{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#scream svg.face,#scream img.fin{inset:-6%;width:112%;height:112%}
+#scream svg.face{inset:-6%;width:112%;height:112%}
 #scream svg.face{display:none}
 #scream.secours{animation:flash .12s steps(2) 8}
 #scream.secours svg.face{display:block;animation:jump .18s cubic-bezier(.2,1.6,.4,1) both, shake .06s linear .18s infinite}
 #scream.secours video.face{display:none}
-#scream img.fin{display:none}
-#scream.fini video.face{display:none}
-#scream.fini img.fin{display:block;animation:shake .06s linear 30}
+
+#fin{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(10px,3vh,28px);padding:max(24px,env(safe-area-inset-top)) 7vw max(24px,env(safe-area-inset-bottom));
+  background:radial-gradient(circle at 50% 35%,#16583a,#06200f 70%);text-align:center;overflow:hidden}
+#fin.on{display:flex;animation:entre .35s ease-out}
+@keyframes entre{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:none}}
+#perso{width:min(62vw,40vh);height:auto;overflow:visible;position:relative;z-index:1}
+#corps{transform-box:fill-box;transform-origin:50% 100%}
+.rit #corps{animation:rire .2s ease-in-out infinite alternate}
+@keyframes rire{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6%) rotate(3deg)}}
+#boucheRire{transform-box:fill-box;transform-origin:50% 0}
+.rit #boucheRire{animation:bouche .2s ease-in-out infinite alternate}
+@keyframes bouche{from{transform:scaleY(.7)}to{transform:scaleY(1.08)}}
+.larme{transform-box:fill-box;opacity:0}
+.rit .larme{animation:larme .7s ease-in infinite}
+.rit .larme.l2{animation-delay:.35s}
+@keyframes larme{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(260%)}}
+#boucheSourire,#oeilOuvert{display:none}
+.calme #boucheRire,.calme .larme,.calme #oeilDroitRit{display:none}
+.calme #boucheSourire,.calme #oeilOuvert{display:inline}
+#ligne{margin:0;max-width:16em;font-size:clamp(22px,6.4vw,36px);line-height:1.2;color:#fff;text-wrap:balance;
+  transition:opacity .25s ease,transform .25s ease;position:relative;z-index:1}
+#ligne.cache{opacity:0;transform:translateY(8px)}
+#ligne.grand{font-size:clamp(28px,8.5vw,48px);color:#ffd166}
+.ha{position:absolute;font:bold clamp(18px,6vw,32px)/1 Georgia,serif;color:#ffd166;pointer-events:none;
+  animation:ha 1s ease-out forwards;transform:translate(-50%,-50%) rotate(var(--r,0deg))}
+@keyframes ha{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.3)}
+  25%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) scale(1.2)}
+  100%{opacity:0;transform:translate(-50%,-90%) rotate(var(--r)) scale(1)}}
+#neige{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@media (orientation:landscape) and (max-height:500px){#fin{flex-direction:row}#perso{width:auto;height:70vh}}
 @keyframes flash{0%{background:#fff}50%{background:#8a0000}100%{background:#000}}
 @keyframes jump{from{transform:scale(.15)}to{transform:scale(1)}}
 @keyframes shake{
@@ -134,6 +162,40 @@ body{
   </svg>
 </div>
 
+<div id="fin" aria-live="polite">
+  <canvas id="neige"></canvas>
+  <svg id="perso" viewBox="0 0 200 250" aria-hidden="true">
+    <g id="corps">
+      <path d="M46 250 Q48 168 100 162 Q152 168 154 250Z" fill="#c8102e"/>
+      <path d="M78 166 Q100 182 122 166 L118 160 Q100 170 82 160Z" fill="#fff"/>
+      <path d="M60 192 Q38 220 84 228" stroke="#c8102e" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M140 192 Q162 220 116 228" stroke="#c8102e" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <circle cx="86" cy="228" r="9" fill="#ffd9b0"/>
+      <circle cx="114" cy="228" r="9" fill="#ffd9b0"/>
+      <circle cx="100" cy="106" r="54" fill="#ffd9b0"/>
+      <ellipse cx="46" cy="110" rx="8" ry="12" fill="#f5c89a"/>
+      <ellipse cx="154" cy="110" rx="8" ry="12" fill="#f5c89a"/>
+      <path d="M48 82 Q56 26 110 24 Q152 28 170 78 L152 82Z" fill="#c8102e"/>
+      <rect x="42" y="72" width="116" height="20" rx="10" fill="#fff"/>
+      <circle cx="172" cy="80" r="11" fill="#fff"/>
+      <circle cx="68" cy="124" r="10" fill="#ff7a8a" opacity=".55"/>
+      <circle cx="132" cy="124" r="10" fill="#ff7a8a" opacity=".55"/>
+      <path d="M68 104 q11 -13 22 0" stroke="#3a2416" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path id="oeilDroitRit" d="M110 104 q11 -13 22 0" stroke="#3a2416" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle id="oeilOuvert" cx="121" cy="101" r="6" fill="#3a2416"/>
+      <path class="larme" d="M64 110 q-5 8 0 11 q5 -3 0 -11Z" fill="#7cc6ff"/>
+      <path class="larme l2" d="M136 110 q-5 8 0 11 q5 -3 0 -11Z" fill="#7cc6ff"/>
+      <g id="boucheRire">
+        <path d="M70 126 Q100 178 130 126Z" fill="#6b1020"/>
+        <path d="M74 127 L126 127 L123 134 L77 134Z" fill="#fff"/>
+        <ellipse cx="100" cy="152" rx="13" ry="7" fill="#e0566b"/>
+      </g>
+      <path id="boucheSourire" d="M76 130 Q100 150 124 130" stroke="#3a2416" stroke-width="5" fill="none" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <p id="ligne" class="cache"></p>
+</div>
+
 <script>
 {
   // ===== Réglages =====
@@ -145,7 +207,15 @@ body{
   const RAYON_RATE_DE_PEU_PX = 70;      // distance du doigt à la grenouille qui la fait sauter
   const PETIT_TEXTE_APRES_MS = 6000;    // « plus près… » en 7 px sous la grenouille (0 = jamais)
   const VIDEO_FICHIER = 'lutin-complet.mp4';
-  const IMAGE_APRES_VIDEO = 'lutin-fin.jpg';  // reste à l'écran quand la vidéo est finie ('' = rien)
+  // Après la vidéo : le bonhomme rit avec ces phrases, puis se calme pour la révélation.
+  const TEXTES_TROLL = [
+    'HAHAHAHAHA',
+    "t'aurais dû voir ta tête",
+    "tu t'es fait avoir par une grenouille",
+  ];
+  const TEXTE_CALME = 'je rigole…';
+  const TEXTE_CADEAU = 'le vrai cadeau est sous une assiette 🎁';
+  const DUREE_PAR_TEXTE_MS = 2200;
   const VOLUME = 1.0;
 
   const m1 = document.getElementById('m1');
@@ -223,13 +293,81 @@ body{
   scream.appendChild(vid);
   vid.load();
 
-  if (IMAGE_APRES_VIDEO) {
-    const fin = new Image();
-    fin.className = 'face fin';
-    fin.alt = '';
-    fin.src = IMAGE_APRES_VIDEO;
-    scream.appendChild(fin);
-    vid.addEventListener('ended', () => { if (fin.complete && fin.naturalWidth) scream.classList.add('fini'); });
+  vid.addEventListener('ended', finale);
+
+  // ===== Final : bonhomme qui rigole, textes troll, puis le vrai cadeau =====
+  const fin = document.getElementById('fin');
+  const ligne = document.getElementById('ligne');
+  let finaleLancee = false;
+  let haTimer = 0;
+
+  function dire(texte, grand) {
+    ligne.classList.add('cache');
+    setTimeout(() => {
+      ligne.textContent = texte;
+      ligne.classList.toggle('grand', !!grand);
+      ligne.classList.remove('cache');
+    }, 250);
+  }
+
+  function popHa() {
+    const r = fin.getBoundingClientRect();
+    const persoR = document.getElementById('perso').getBoundingClientRect();
+    const s = document.createElement('span');
+    s.className = 'ha';
+    s.textContent = Math.random() < .5 ? 'HA' : 'HAHA';
+    const cote = Math.random() < .5 ? -1 : 1;
+    s.style.left = (persoR.left - r.left + persoR.width / 2 + cote * (persoR.width * (.45 + Math.random() * .25))) + 'px';
+    s.style.top = (persoR.top - r.top + persoR.height * (.1 + Math.random() * .6)) + 'px';
+    s.style.setProperty('--r', (cote * (8 + Math.random() * 18)).toFixed(0) + 'deg');
+    fin.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+  }
+
+  function finale() {
+    if (finaleLancee) return;
+    finaleLancee = true;
+    try { vid.pause(); } catch (_) {}
+    scream.classList.remove('on');
+    document.querySelector('meta[name=theme-color]').content = '#0e3b26';
+    fin.classList.add('on', 'rit');
+    haTimer = setInterval(popHa, 220);
+    let t = 0;
+    TEXTES_TROLL.forEach((txt, i) => { setTimeout(() => dire(txt, i === 0), t); t += DUREE_PAR_TEXTE_MS; });
+    setTimeout(() => {
+      clearInterval(haTimer);
+      fin.classList.remove('rit');
+      fin.classList.add('calme');
+      dire(TEXTE_CALME);
+    }, t);
+    t += Math.round(DUREE_PAR_TEXTE_MS * .8);
+    setTimeout(() => { dire(TEXTE_CADEAU, true); neige(); }, t);
+  }
+
+  function neige() {
+    const c = document.getElementById('neige');
+    const g = c.getContext('2d');
+    let W = 0, H = 0;
+    const taille = () => {
+      const d = window.devicePixelRatio || 1;
+      W = c.clientWidth; H = c.clientHeight;
+      c.width = W * d; c.height = H * d;
+      g.setTransform(d, 0, 0, d, 0, 0);
+    };
+    taille();
+    addEventListener('resize', taille);
+    const fl = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.2, v: .4 + Math.random(), o: Math.random() * 6.28 }));
+    const tick = () => {
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,.8)';
+      for (const f of fl) {
+        f.y += f.v; f.o += .012; f.x += Math.sin(f.o) * .35;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.28); g.fill();
+      }
+      requestAnimationFrame(tick);
+    };
+    tick();
   }
 
   // ===== Secours si la vidéo ne peut pas jouer : visage dessiné + cri synthétisé =====
@@ -248,6 +386,7 @@ body{
     document.querySelector('meta[name=theme-color]').content = '#8a0000';
     try { navigator.vibrate && navigator.vibrate([400, 80, 400, 80, 800]); } catch (_) {}
     if (ctx) { try { crierSynthese(); } catch (_) {} }
+    setTimeout(finale, 2600);
   }
 
   // Cri synthétisé : trois dents-de-scie désaccordées qui montent puis retombent,
@@ -333,6 +472,8 @@ body{
       vid.muted = true;
       vid.play().then(() => { if (ctx) try { crierSynthese(); } catch (_) {} }, secours);
     });
+    // Filet de sécurité si la fin de la vidéo n'est jamais signalée (vidéo bloquée en chargement).
+    setTimeout(finale, 12000);
   });
 }
 </script>
