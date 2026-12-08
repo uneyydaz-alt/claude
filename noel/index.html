@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>La petite grenouille</title>
-<meta name="claude:search" content="Blague de Noël pour téléphone : un écran noir demande de se concentrer et d'appuyer sur une petite grenouille, puis de se rapprocher de l'écran. Il n'y a aucune grenouille ; quelques secondes plus tard, un visage effrayant surgit en plein écran avec un cri, façon screamer.">
+<meta name="claude:search" content="Blague de Noël pour téléphone : un écran noir demande de se concentrer et d'appuyer sur une petite grenouille, puis de se rapprocher de l'écran. Il n'y a aucune grenouille : quelques secondes plus tard, au moment où l'on touche l'écran, une vidéo plein écran montre un lutin de Noël qui fonce sur la caméra en hurlant, façon screamer, puis son visage reste figé à l'écran.">
 <style>
 /* VOICE: calme et taquin, puis brutal
    IDEA: faux « test de concentration » qui finit en screamer
@@ -45,6 +45,11 @@ body{
 #scream.on{display:block;animation:flash .12s steps(2) 8}
 #scream .face{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;
   animation:jump .18s cubic-bezier(.2,1.6,.4,1) both, shake .06s linear .18s infinite}
+#scream.video.on{animation:none}
+#scream video.face{inset:0;width:100%;height:100%;animation:none}
+#scream img.fin{display:none;inset:0;width:100%;height:100%}
+#scream.fini video.face{display:none!important}
+#scream.fini img.fin{display:block;animation:shake .06s linear 30}
 @keyframes flash{0%{background:#fff}50%{background:#8a0000}100%{background:#000}}
 @keyframes jump{from{transform:scale(.15)}to{transform:scale(1)}}
 @keyframes shake{
@@ -107,13 +112,19 @@ body{
   // ===== Réglages =====
   const DELAI_2E_TEXTE_MS = 3000;
   const DELAI_SCREAMER_APRES_2E_TEXTE_MS = 5000;
-  // Si personne n'a encore touché l'écran à ce moment-là, le son ne peut pas jouer
-  // (règle des navigateurs mobiles). true = attendre le premier toucher pour lancer le screamer.
-  const ATTENDRE_UN_TOUCHER = true;
+  // true : une fois ce délai passé, le screamer part au prochain toucher de l'écran
+  //        (la personne croit avoir trouvé la grenouille, et le son est garanti).
+  // false : il part pile à ce moment-là, si l'écran a déjà été touché au moins une fois ;
+  //         sinon il attend quand même le premier toucher, sans quoi il serait muet.
+  const DECLENCHER_AU_TOUCHER = true;
+  // Avec DECLENCHER_AU_TOUCHER, si l'écran a déjà été touché avant mais que la personne
+  // ne touche plus, le screamer part quand même au bout de ce délai supplémentaire.
+  const DELAI_MAX_SANS_TOUCHER_MS = 4000;
   // Fichiers à toi, posés à côté de index.html (laisser '' pour le visage et le cri intégrés).
   // Une vidéo remplace l'image et le cri : elle joue en plein écran avec son propre son.
   // Format le plus sûr pour iPhone et Android : MP4 (H.264 + AAC).
-  const VIDEO_FICHIER = '';   // ex. 'screamer.mp4'
+  const VIDEO_FICHIER = 'lutin.mp4';
+  const IMAGE_APRES_VIDEO = 'lutin-fin.jpg';  // reste à l'écran quand la vidéo est finie
   const IMAGE_FICHIER = '';   // ex. 'screamer.jpg'
   const SON_FICHIER = '';     // ex. 'cri.mp3'
   const VOLUME = 1.0;         // 0 à 1
@@ -152,6 +163,15 @@ body{
     vid.src = VIDEO_FICHIER;
     scream.appendChild(vid);
     vid.load();
+    scream.classList.add('video');
+    if (IMAGE_APRES_VIDEO) {
+      const fin = new Image();
+      fin.className = 'face fin';
+      fin.alt = '';
+      fin.src = IMAGE_APRES_VIDEO;
+      scream.appendChild(fin);
+      vid.addEventListener('ended', () => { if (fin.complete && fin.naturalWidth) scream.classList.add('fini'); });
+    }
   }
 
   // iOS n'autorise une vidéo avec le son que si cet élément a déjà joué pendant un toucher :
@@ -172,13 +192,18 @@ body{
   let ctx = null;
   let unlocked = false;
   let fichierBuffer = null;
-  let enAttente = false;
+  let arme = false;
   let parti = false;
 
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
 
-  function deverrouiller() {
+  function surToucher() {
     amorcerVideo();
+    if (arme) lancerScreamer();
+    deverrouiller();
+  }
+
+  function deverrouiller() {
     if (unlocked) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -192,13 +217,12 @@ body{
       const fini = () => {
         unlocked = true;
         chargerFichierSon();
-        if (enAttente) lancerScreamer();
       };
       if (ctx.state === 'suspended') ctx.resume().then(fini, () => {}); else fini();
     } catch (_) {}
   }
   for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) {
-    document.addEventListener(ev, deverrouiller, { passive: true });
+    document.addEventListener(ev, surToucher, { passive: true });
   }
 
   function chargerFichierSon() {
@@ -287,10 +311,10 @@ body{
   function lancerScreamer() {
     if (parti) return;
     parti = true;
-    enAttente = false;
+    arme = false;
     document.querySelector('.msgs').style.display = 'none';
     scream.classList.add('on');
-    document.querySelector('meta[name=theme-color]').content = '#8a0000';
+    document.querySelector('meta[name=theme-color]').content = vid ? '#000000' : '#8a0000';
     try { if (navigator.vibrate) navigator.vibrate([400, 80, 400, 80, 800]); } catch (_) {}
     if (vid) jouerVideo(); else crier();
   }
@@ -301,9 +325,9 @@ body{
   }
 
   function jouerVideo() {
-    const face = document.getElementById('faceSvg') || scream.querySelector('img.face');
+    const face = document.getElementById('faceSvg') || scream.querySelector('img.face:not(.fin)');
     const montrer = (v) => { vid.style.display = v ? 'block' : 'none'; if (face) face.style.display = v ? 'none' : ''; };
-    const echec = () => { montrer(false); crier(); };
+    const echec = () => { scream.classList.remove('video'); montrer(false); crier(); };
     montrer(true);
     vid.muted = false;
     vid.volume = VOLUME;
@@ -319,8 +343,10 @@ body{
   }
 
   setTimeout(() => {
-    if (unlocked || !ATTENDRE_UN_TOUCHER) lancerScreamer();
-    else enAttente = true;
+    const dejaTouche = unlocked || vidAmorcee;
+    if (!DECLENCHER_AU_TOUCHER && dejaTouche) { lancerScreamer(); return; }
+    arme = true;
+    if (DECLENCHER_AU_TOUCHER && dejaTouche) setTimeout(lancerScreamer, DELAI_MAX_SANS_TOUCHER_MS);
   }, DELAI_2E_TEXTE_MS + DELAI_SCREAMER_APRES_2E_TEXTE_MS);
 }
 </script>
