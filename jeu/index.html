@@ -189,7 +189,7 @@ h2{margin:0;font-size:clamp(24px,7vw,32px);line-height:1.1;font-weight:800}
 <!-- Carte -->
 <section class="ecran on" id="carte">
   <h1>La mare aux codes</h1>
-  <div class="demo" id="demo" hidden>mode démo : ces codes sont faux</div>
+  <div class="demo" id="demo" hidden>mode test : faux codes, tous les jeux sont ouverts</div>
   <div class="tableau" id="tableau"></div>
   <div class="mare" id="mare"></div>
   <div class="pied">
@@ -616,7 +616,7 @@ h2{margin:0;font-size:clamp(24px,7vw,32px);line-height:1.1;font-weight:800}
   function dessinerCarte() {
     const prochain = etat.fait.indexOf(false);
     $('mare').innerHTML = JEUX.map((j, i) => {
-      const fait = etat.fait[i], ouvert = fait || i === 0 || etat.fait[i - 1];
+      const fait = etat.fait[i], ouvert = DEMO || fait || i === 0 || etat.fait[i - 1];
       return `<button class="pad ${fait ? 'fait' : ouvert ? '' : 'verrou'}" data-i="${i}" ${ouvert ? '' : 'aria-disabled="true"'} aria-label="jeu ${i + 1} : ${j.nom}">
         ${i === prochain ? grenouille('assise') : ''}${nenuphar('n')}<span class="num">${i + 1}</span><span class="lab">${j.nom}</span></button>`;
     }).join('');
@@ -626,7 +626,7 @@ h2{margin:0;font-size:clamp(24px,7vw,32px);line-height:1.1;font-weight:800}
   $('mare').addEventListener('click', e => {
     const b = e.target.closest('.pad'); if (!b) return;
     const i = +b.dataset.i;
-    if (!(etat.fait[i] || i === 0 || etat.fait[i - 1])) { son('perdu'); return; }
+    if (!(DEMO || etat.fait[i] || i === 0 || etat.fait[i - 1])) { son('perdu'); return; }
     ouvrirJeu(i);
   });
   let razArme = false;
