@@ -111,6 +111,9 @@ body{
   // (règle des navigateurs mobiles). true = attendre le premier toucher pour lancer le screamer.
   const ATTENDRE_UN_TOUCHER = true;
   // Fichiers à toi, posés à côté de index.html (laisser '' pour le visage et le cri intégrés).
+  // Une vidéo remplace l'image et le cri : elle joue en plein écran avec son propre son.
+  // Format le plus sûr pour iPhone et Android : MP4 (H.264 + AAC).
+  const VIDEO_FICHIER = '';   // ex. 'screamer.mp4'
   const IMAGE_FICHIER = '';   // ex. 'screamer.jpg'
   const SON_FICHIER = '';     // ex. 'cri.mp3'
   const VOLUME = 1.0;         // 0 à 1
@@ -133,6 +136,38 @@ body{
     img.src = IMAGE_FICHIER;
   }
 
+  // ===== Vidéo : préchargée, puis amorcée au premier toucher =====
+  let vid = null;
+  let vidAmorcee = false;
+  if (VIDEO_FICHIER) {
+    vid = document.createElement('video');
+    vid.className = 'face';
+    vid.playsInline = true;
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('webkit-playsinline', '');
+    vid.preload = 'auto';
+    vid.disablePictureInPicture = true;
+    vid.style.display = 'none';
+    vid.addEventListener('error', () => { vid = null; }, { once: true });
+    vid.src = VIDEO_FICHIER;
+    scream.appendChild(vid);
+    vid.load();
+  }
+
+  // iOS n'autorise une vidéo avec le son que si cet élément a déjà joué pendant un toucher :
+  // on la lance pendant le premier toucher et on la coupe aussitôt.
+  function amorcerVideo() {
+    if (!vid || vidAmorcee) return;
+    vidAmorcee = true;
+    vid.volume = 0;
+    try {
+      const p = vid.play();
+      const couper = () => { if (!parti && vid) { vid.pause(); vid.currentTime = 0; } };
+      if (p) p.then(couper, () => { vidAmorcee = false; });
+      else couper();
+    } catch (_) { vidAmorcee = false; }
+  }
+
   // ===== Audio : déverrouillé au premier toucher =====
   let ctx = null;
   let unlocked = false;
@@ -143,6 +178,7 @@ body{
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
 
   function deverrouiller() {
+    amorcerVideo();
     if (unlocked) return;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -256,9 +292,30 @@ body{
     scream.classList.add('on');
     document.querySelector('meta[name=theme-color]').content = '#8a0000';
     try { if (navigator.vibrate) navigator.vibrate([400, 80, 400, 80, 800]); } catch (_) {}
-    if (ctx && unlocked) {
-      try { if (fichierBuffer) jouerFichier(); else crierSynthese(); } catch (_) {}
-    }
+    if (vid) jouerVideo(); else crier();
+  }
+
+  function crier() {
+    if (!ctx || !unlocked) return;
+    try { if (fichierBuffer) jouerFichier(); else crierSynthese(); } catch (_) {}
+  }
+
+  function jouerVideo() {
+    const face = document.getElementById('faceSvg') || scream.querySelector('img.face');
+    const montrer = (v) => { vid.style.display = v ? 'block' : 'none'; if (face) face.style.display = v ? 'none' : ''; };
+    const echec = () => { montrer(false); crier(); };
+    montrer(true);
+    vid.muted = false;
+    vid.volume = VOLUME;
+    try { vid.currentTime = 0; } catch (_) {}
+    let p;
+    try { p = vid.play(); } catch (_) { echec(); return; }
+    if (!p) return;
+    p.catch(() => {
+      // Son refusé par le navigateur : vidéo muette + cri intégré par-dessus.
+      vid.muted = true;
+      vid.play().then(crier, echec);
+    });
   }
 
   setTimeout(() => {
