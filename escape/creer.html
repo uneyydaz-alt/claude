@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b3d3a">
 <meta name="robots" content="noindex">
 <title>Créer le lien</title>
-<meta name="claude:search" content="Page outil pour préparer le mini-jeu La mare aux codes : on saisit deux codes cadeaux de 16 caractères et la page fabrique le lien du jeu qui les contient, brouillés, à copier et envoyer.">
+<meta name="claude:search" content="Page outil pour préparer le escape game La chambre de la grenouille : on saisit deux codes cadeaux de 16 caractères et la page fabrique le lien du jeu qui les contient, brouillés, à copier et envoyer.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: outil simple et rassurant
@@ -37,14 +37,14 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <main>
-  <h1>Créer le lien du jeu</h1>
+  <h1>Créer le lien de l'escape game</h1>
   <p class="petit">Les codes ne sont pas enregistrés sur le site : ils sont brouillés et mis dans le lien. Tout se passe sur ce téléphone ou cet ordinateur.</p>
 
-  <label for="c1">Code 1 (jeux 1 à 4)</label>
+  <label for="c1">Code 1 (cadenas 1 et 2)</label>
   <input id="c1" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24">
   <div class="etat" id="e1"></div>
 
-  <label for="c2">Code 2 (jeux 5 à 8)</label>
+  <label for="c2">Code 2 (cadenas 3 et 4)</label>
   <input id="c2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="24">
   <div class="etat" id="e2"></div>
 
@@ -57,12 +57,12 @@ button:disabled{opacity:.4;cursor:default}
       <button id="copier">Copier le lien</button>
       <a class="lien second" id="tester" href="#" target="_blank" rel="noopener">Tester</a>
     </div>
-    <p class="alerte">Ne poste pas ce lien en public : il contient les codes, brouillés mais récupérables par quelqu'un qui s'y connaît. Envoie-le seulement à la personne qui doit jouer.</p>
+    <p class="alerte">Ne poste pas ce lien en public : il contient les codes, brouillés mais récupérables par quelqu'un qui s'y connaît. Envoie-le seulement à la personne qui doit jouer. Pense à tester le lien toi-même jusqu'au bout avant de l'envoyer.</p>
   </section>
 </main>
 <script>
 {
-  const CLE = 'grenouille-mare';   // doit être la même que dans index.html
+  const CLE = 'chambre-grenouille';   // doit être la même que dans index.html
   const $ = id => document.getElementById(id);
   const norm = v => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
   function encoder(s) {
