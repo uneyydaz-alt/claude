@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>La chambre de la grenouille</title>
+<meta name="claude:search" content="Page de redirection : l'ancien lien du mini-jeu de grenouille renvoie vers l'escape game La chambre de la grenouille, en gardant les codes du lien.">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2a0d14;color:#fff8e7;font:18px system-ui,sans-serif}</style>
+</head>
+<body>
+<p>Chargement…</p>
+<script>
+{
+  // Ancien lien (mini-jeu) → escape game. Les codes de l'ancien lien sont convertis vers la clé de l'escape game.
+  const ANCIENNE_CLE = 'grenouille-mare', NOUVELLE_CLE = 'chambre-grenouille';
+  const melanger = (s, cle) => { const k = new TextEncoder().encode(cle); let o = ''; for (let i = 0; i < s.length; i++) o += String.fromCharCode(s.charCodeAt(i) ^ k[i % k.length] ^ ((i * 37) & 255)); return o; };
+  let cible = '../escape/';
+  try {
+    const m = location.hash.match(/[#&]c=([A-Za-z0-9_-]+)/);
+    if (m) {
+      let t = m[1].replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+      const codes = melanger(atob(t), ANCIENNE_CLE);
+      if (/^[A-Z0-9]{32}$/.test(codes)) cible += '#c=' + btoa(melanger(codes, NOUVELLE_CLE)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+  } catch (_) {}
+  location.replace(cible);
+}
+</script>
+</body>
+</html>
