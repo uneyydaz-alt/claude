@@ -152,7 +152,9 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
   };
 
   // ===== Progression (gardée sur ce téléphone) =====
-  const CLE_STOCK = 'chambre-grenouille-' + hache(CODES).toString(36);
+  // Changer VERSION_TEST remet à zéro la progression du mode test sur tous les téléphones.
+  const VERSION_TEST = 2;
+  const CLE_STOCK = 'chambre-grenouille-' + hache(CODES).toString(36) + (TEST ? '-t' + VERSION_TEST : '');
   const etatVide = () => ({ ouverts: {}, inv: [], feu: false, indices: { A: 0, B: 0, C: 0, D: 0 }, intro: false, valeurs: {} });
   let etat = etatVide();
   try { const s = JSON.parse(localStorage.getItem(CLE_STOCK)); if (s && typeof s.ouverts === 'object') etat = Object.assign(etatVide(), s); } catch (_) {}
@@ -431,7 +433,14 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
     ouvrir(`<div class="tete"><h2>Mes morceaux</h2><button class="fermer" aria-label="fermer">×</button></div>
       <div class="carteCode"><b>Code 1</b><div class="code">${ligne(0)}</div></div>
       <div class="carteCode"><b>Code 2</b><div class="code">${ligne(1)}</div></div>
-      <p class="texte">Chaque cadenas ouvert donne un morceau de 8 caractères.</p>`);
+      <p class="texte">Chaque cadenas ouvert donne un morceau de 8 caractères.</p>
+      <button class="btn second" id="raz">Recommencer à zéro</button>`);
+    let arme = false;
+    document.getElementById('raz').addEventListener('click', e => {
+      if (!arme) { arme = true; e.currentTarget.textContent = 'Sûr ? Touche encore pour tout effacer'; return; }
+      try { localStorage.removeItem(CLE_STOCK); } catch (_) {}
+      location.reload();
+    });
   }
   function montrerIndices() {
     ouvrir(`<div class="tete"><h2>Indices</h2><button class="fermer" aria-label="fermer">×</button></div>
