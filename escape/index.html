@@ -81,6 +81,21 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .indice h3{margin:0;font-size:17px}
 .indice p{margin:0}
 .indice .sol{color:var(--or);font-weight:700}
+.regles{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:16px}
+.regles li{display:flex;gap:10px;align-items:flex-start}
+.regles li span{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:var(--encre);font-weight:800;font-size:15px}
+@media (max-width:380px){.long{display:none}}
+@media (max-height:700px){
+  .voile.centre .grenouille{display:none}
+  .panneau{gap:8px;padding-top:12px}
+  .texte{font-size:15.5px}
+  .regles{font-size:14.5px;gap:6px}
+  .regles li span{width:24px;height:24px;font-size:13px}
+  .zoom{max-height:30vh}
+  .roue .val{height:46px;font-size:26px}
+  .roue button.fl{height:36px}
+}
+.aideCadenas{margin:0;font-size:14px;opacity:.8;text-align:center}
 .indice button{align-self:flex-start;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700;font-size:15px}
 .carteCode{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:16px;background:rgba(0,0,0,.3)}
 </style>
@@ -98,7 +113,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 </svg>
 
 <div class="haut">
-  <h1>La chambre de la grenouille</h1>
+  <h1>La chambre<span class="long"> de la grenouille</span></h1>
   <button class="puce" id="btnCodes">Morceaux 0/4</button>
   <button class="puce" id="btnIndice">Indice</button>
 </div>
@@ -144,6 +159,10 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
     D: { nom: 'Gros cadeau', fin: 'ouvert', type: 'roues', roues: [CHIFFRES, CHIFFRES, CHIFFRES, CHIFFRES], empreinte: 2627928220, morceau: 3 },
   };
   const OBJETS_INV = { loupe: '🔍 loupe', allumettes: '🔥 allumettes' };
+  const AIDE_OBJET = {
+    loupe: 'Elle va dans ton sac, en bas de l\'écran. Pas besoin de la sélectionner : elle sert toute seule quand tu regardes quelque chose de trop petit.',
+    allumettes: 'Elles vont dans ton sac, en bas de l\'écran. Va voir ce qui pourrait s\'allumer dans la chambre.',
+  };
   const INDICES = {
     A: ['Le mot sur le bureau parle du sapin.', 'Compte les boules du sapin par couleur, dans l\'ordre : rouges, dorées, bleues, vertes. Chaque nombre est un chiffre du code.', 'Le code du tiroir est 3524.'],
     B: ['Le coffret attend un mot de 5 lettres. Regarde l\'étagère.', 'Seuls les livres avec une petite grenouille comptent. Lis leurs lettres de haut en bas et de gauche à droite.', 'Le mot est LUTIN.'],
@@ -382,7 +401,8 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
     const roues = v.type === 'couleurs'
       ? val.map((c, i) => `<button class="pastille" data-i="${i}" style="background:${COULEURS[c].c}" aria-label="couleur ${i + 1} : ${COULEURS[c].nom}"></button>`).join('')
       : v.roues.map((r, i) => `<div class="roue"><button class="fl" data-i="${i}" data-d="1" aria-label="suivant">▲</button><div class="val">${r[val[i]]}</div><button class="fl" data-i="${i}" data-d="-1" aria-label="précédent">▼</button></div>`).join('');
-    return `<div class="cadenas" id="cadenas"><div class="nom">${v.nom}</div><div class="roues">${roues}</div><button class="btn" id="essayer">Ouvrir</button></div>`;
+    const aide = v.type === 'couleurs' ? 'Touche une pastille pour changer sa couleur, puis « Ouvrir ».' : 'Tourne les roues avec ▲ et ▼, puis touche « Ouvrir ».';
+    return `<div class="cadenas" id="cadenas"><div class="nom">${v.nom}</div><div class="roues">${roues}</div><p class="aideCadenas">${aide}<br>Mauvaise combinaison ? Pas grave, tu peux réessayer autant que tu veux.</p><button class="btn" id="essayer">Ouvrir</button></div>`;
   }
   function brancherCadenas(id) {
     const v = VERROUS[id], val = valeurs(id), boite = document.getElementById('cadenas');
@@ -421,7 +441,7 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
       <h2>${v.nom} : ${v.fin} !</h2>
       <p class="texte">Morceau ${v.morceau + 1} sur 4 :</p>
       <div class="gros">${groupe(morceau(v.morceau))}</div>
-      ${v.gain ? `<p class="texte">Tu as trouvé : <b>${OBJETS_INV[v.gain]}</b></p>` : ''}
+      ${v.gain ? `<p class="texte">Tu as trouvé : <b>${OBJETS_INV[v.gain]}</b></p><p class="texte" style="font-size:15px;opacity:.85">${AIDE_OBJET[v.gain]}</p>` : ''}
       ${complet ? `<p class="texte">Code ${c + 1} complet : <b class="code">${codeComplet(c)}</b></p>` : ''}
       <button class="btn" id="suite">${fini ? 'Voir mes cadeaux' : 'Continuer'}</button>`, true);
     document.getElementById('suite').addEventListener('click', () => fini ? montrerFin() : fermer());
@@ -444,12 +464,15 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
   }
   function montrerIndices() {
     ouvrir(`<div class="tete"><h2>Indices</h2><button class="fermer" aria-label="fermer">×</button></div>
+      <p class="texte" style="font-size:15px;opacity:.85">Chaque cadenas a 2 indices puis la solution. Prends-les seulement si tu bloques.</p>
       ${['A', 'B', 'C', 'D'].map(k => {
         const n = etat.indices[k], lst = INDICES[k];
         return `<div class="indice"><h3>${VERROUS[k].nom}${etat.ouverts[k] ? ' ✓' : ''}</h3>
           ${lst.slice(0, n).map((t, i) => `<p class="${i === 2 ? 'sol' : ''}">${i === 2 ? 'Solution : ' : ''}${t}</p>`).join('')}
           ${n < 3 && !etat.ouverts[k] ? `<button data-k="${k}">${n === 2 ? 'Voir la solution' : n ? 'Un autre indice' : 'Un indice'}</button>` : ''}</div>`;
-      }).join('')}`);
+      }).join('')}
+      <button class="btn second" id="voirRegles">Revoir les règles du jeu</button>`);
+    document.getElementById('voirRegles').addEventListener('click', montrerIntro);
     panneau.querySelectorAll('.indice button').forEach(b => b.addEventListener('click', () => {
       etat.indices[b.dataset.k]++; sauver(); montrerIndices();
     }));
@@ -457,9 +480,14 @@ button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
   function montrerIntro() {
     ouvrir(`<svg class="grenouille" viewBox="0 0 64 52"><use href="#gr"/></svg>
       <h2>La nuit de Noël…</h2>
-      <p class="texte">La grenouille a caché tes cadeaux dans sa chambre et a tout fermé à clé. Touche les objets pour chercher des indices, et ouvre les 4 cadenas : chacun donne un morceau de tes 2 codes.</p>
-      <p class="texte" style="font-size:15px;opacity:.8">Besoin d'aide ? Le bouton « Indice » en haut t'aide, jusqu'à la solution.</p>
-      <button class="btn" id="entrer">Entrer dans la chambre</button>`, true);
+      <p class="texte">La grenouille a caché tes cadeaux dans sa chambre et a tout fermé à clé. Ouvre les 4 cadenas : chacun donne un morceau de tes 2 codes.</p>
+      <ul class="regles">
+        <li><span>1</span><div><b>Touche les objets</b> de la chambre pour les regarder de près et lire les indices.</div></li>
+        <li><span>2</span><div><b>Les indices donnent les combinaisons</b> des cadenas : compte, lis, observe bien.</div></li>
+        <li><span>3</span><div><b>Chaque cadenas ouvert</b> donne un morceau de code, et parfois un objet qui aide pour la suite. Les objets vont dans ton sac et servent tout seuls.</div></li>
+        <li><span>4</span><div><b>Coincé ?</b> Le bouton « Indice » en haut t'aide petit à petit, jusqu'à la solution.</div></li>
+      </ul>
+      <button class="btn" id="entrer">${etat.intro ? 'Retour à la chambre' : 'Entrer dans la chambre'}</button>`, true);
     document.getElementById('entrer').addEventListener('click', () => { etat.intro = true; sauver(); son.tic(); fermer(); });
   }
   function montrerFin() {
